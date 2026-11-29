@@ -861,6 +861,9 @@
         "gitlab": {
           "description": "코드 및 CI/CD"
         },
+        "gogs": {
+          "description": "코드 및 이슈"
+        },
         "slack": {
           "description": "팀 메시징"
         },

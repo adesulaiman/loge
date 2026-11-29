@@ -62,9 +62,10 @@ packages:
   src/lib/billing: 100
   src/lib/build: 100
   src/lib/chat: 98.6
-  src/lib/connectors: 98.9
+  src/lib/connectors: 98.8
   src/lib/constants: 100
   src/lib/credentials: 98.3
+  src/lib/documents: 99.5
   src/lib/extension: 100
   src/lib/externalApps: 100
   src/lib/hierarchy: 100
@@ -120,6 +121,7 @@ packages:
   src/sections/cards: 100
   src/sections/chat: 99.7
   src/sections/chrome: 100
+  src/sections/document-panel: 99.8
   src/sections/document-sidebar: 99.5
   src/sections/input: 99.8
   src/sections/knowledge: 99.6

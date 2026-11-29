@@ -34,6 +34,7 @@ export { default as SvgGemini } from "@opal/logos/gemini";
 export { default as SvgGitBook } from "@opal/logos/gitbook";
 export { default as SvgGitHub } from "@opal/logos/github";
 export { default as SvgGitLab } from "@opal/logos/gitlab";
+export { default as SvgGogs } from "@opal/logos/gogs";
 export { default as SvgGmail } from "@opal/logos/gmail";
 export { default as SvgGong } from "@opal/logos/gong";
 export { default as SvgGoogle } from "@opal/logos/google";

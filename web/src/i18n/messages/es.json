@@ -861,6 +861,9 @@
         "gitlab": {
           "description": "Código y CI/CD"
         },
+        "gogs": {
+          "description": "Código e incidencias"
+        },
         "slack": {
           "description": "Mensajería de equipo"
         },

@@ -31,6 +31,7 @@ import {
   SvgGitBook,
   SvgGitHub,
   SvgGitLab,
+  SvgGogs,
   SvgGmail,
   SvgGong,
   SvgGoogleDrive,
@@ -424,6 +425,12 @@ export const SOURCE_METADATA_MAP: SourceMap = {
     displayName: "GitLab",
     category: SourceCategory.CodeRepository,
     docs: `${DOCS_ADMINS_PATH}/connectors/official/gitlab`,
+  },
+  gogs: {
+    icon: SvgGogs,
+    displayName: "Gogs",
+    category: SourceCategory.CodeRepository,
+    docs: `${DOCS_ADMINS_PATH}/connectors/official/gogs`,
   },
   bitbucket: {
     icon: SvgBitbucket,

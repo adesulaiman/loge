@@ -14,6 +14,7 @@ _SOURCE_IMAGE_FILENAMES: Mapping[DocumentSource, str] = {
     DocumentSource.GITHUB: "Github.png",
     DocumentSource.GITBOOK: "Gitbook.png",
     DocumentSource.GITLAB: "Gitlab.png",
+    DocumentSource.GOGS: _DEFAULT_SOURCE_IMAGE_FILENAME,
     DocumentSource.GURU: "Guru.png",
     DocumentSource.BOOKSTACK: "Bookstack.png",
     DocumentSource.OUTLINE: "Outline.png",

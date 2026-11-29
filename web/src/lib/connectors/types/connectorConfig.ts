@@ -33,6 +33,15 @@ export interface GitlabConfig {
   branch?: string;
 }
 
+export interface GogsConfig {
+  repo_owner: string;
+  repo_name: string;
+  include_issues: boolean;
+  include_code_files?: boolean;
+  branch_mode?: "single" | "all";
+  branch?: string;
+}
+
 export interface LumAppsConfig {
   base_url: string;
   organization_id: string;

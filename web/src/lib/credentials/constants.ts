@@ -195,6 +195,13 @@ export const CREDENTIAL_SPECS = {
       gitlab_access_token: secret("apiToken"),
     },
   }),
+  gogs: defineCredentialSpec({
+    brandName: "Gogs",
+    fields: {
+      gogs_url: url("url"),
+      gogs_access_token: secret("apiToken"),
+    },
+  }),
   lumapps: defineCredentialSpec({
     brandName: "LumApps",
     fields: {

@@ -1,8 +1,7 @@
 """Create, edit and delete user groups.
 
 Default groups (Admin, Basic) keep their name and cannot be deleted. Their
-members can still change. Group-to-resource links for connectors are not
-managed here.
+members can still change.
 """
 
 from collections.abc import Collection
@@ -13,6 +12,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from onyx.db.enums import PersonaSharePermission
+from onyx.db.group_access import (
+    mark_group_documents_modified__no_commit,
+    set_group_data_access__no_commit,
+)
 from onyx.db.models import (
     Credential__UserGroup,
     DocumentSet,
@@ -114,7 +117,12 @@ def _set_members(
         recompute_user_permissions__no_commit(changed, db_session)
 
 
-def create_group(db_session: Session, name: str, user_ids: Collection[UUID]) -> int:
+def create_group(
+    db_session: Session,
+    name: str,
+    user_ids: Collection[UUID],
+    cc_pair_ids: Collection[int],
+) -> int:
     group = UserGroup(name=name.strip(), is_up_to_date=True)
     db_session.add(group)
     try:
@@ -123,6 +131,7 @@ def create_group(db_session: Session, name: str, user_ids: Collection[UUID]) -> 
         db_session.rollback()
         raise OnyxError(OnyxErrorCode.CONFLICT, f"Group '{name}' already exists")
     _set_members(db_session, group.id, user_ids)
+    set_group_data_access__no_commit(db_session, group.id, cc_pair_ids)
     db_session.commit()
     return group.id
 
@@ -131,6 +140,7 @@ def rename_group(db_session: Session, group_id: int, name: str) -> None:
     group = get_group(db_session, group_id)
     assert_group_config_is_editable(db_session, group_id, "rename")
     group.name = name.strip()
+    mark_group_documents_modified__no_commit(db_session, group_id)
     try:
         db_session.commit()
     except IntegrityError:
@@ -138,11 +148,17 @@ def rename_group(db_session: Session, group_id: int, name: str) -> None:
         raise OnyxError(OnyxErrorCode.CONFLICT, f"Group '{name}' already exists")
 
 
-def update_members(
-    db_session: Session, group_id: int, user_ids: Collection[UUID]
+def update_group(
+    db_session: Session,
+    group_id: int,
+    user_ids: Collection[UUID],
+    cc_pair_ids: Collection[int] | None,
 ) -> None:
+    """``cc_pair_ids`` of None leaves connector access unchanged."""
     get_group(db_session, group_id)
     _set_members(db_session, group_id, user_ids)
+    if cc_pair_ids is not None:
+        set_group_data_access__no_commit(db_session, group_id, cc_pair_ids)
     db_session.commit()
 
 
@@ -166,6 +182,8 @@ def delete_group(db_session: Session, group_id: int) -> None:
     if group.is_default:
         raise OnyxError(OnyxErrorCode.CONFLICT, "Cannot delete a default system group.")
     member_ids = [u.id for u in group.users]
+    # Before the links cascade away: indexed documents still name this group.
+    mark_group_documents_modified__no_commit(db_session, group_id)
     for link in (
         User__UserGroup,
         UserGroup__ConnectorCredentialPair,

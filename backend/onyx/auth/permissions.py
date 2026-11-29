@@ -289,6 +289,11 @@ def get_effective_permissions(user: User) -> set[Permission]:
     ):
         granted |= CE_UNGATED_PERMISSIONS
 
+    # Every standard user may connect MCP and API clients as themselves. Not part
+    # of the BASIC_ACCESS implications: anonymous users resolve those too.
+    if user.account_type == AccountType.STANDARD and Permission.BASIC_ACCESS in granted:
+        granted.add(Permission.CREATE_USER_API_KEYS)
+
     expanded = resolve_effective_permissions({p.value for p in granted})
     return {Permission(p) for p in expanded}
 

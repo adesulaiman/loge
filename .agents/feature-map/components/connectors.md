@@ -679,3 +679,12 @@ lack of a key, ask instead. The shared helper
   to preserve existing behavior for connector rows that predate the setting.
   Copying a default from the wrong kind of connector silently changes behavior
   for existing users.
+
+- **The Gogs connector (`connectors/gogs/`) indexes repository files and issues
+  only.** Gogs has no pull request API, so there is no PR option. It calls the
+  REST API v1 with `Authorization: token <gogs_access_token>` and lists files
+  from `git/trees/{branch}?recursive=1`. On a 404 it falls back to the
+  `contents` API, which older Gogs versions need. Issue lists carry no state
+  `all`, so the connector queries `open` and `closed` separately. Credentials
+  are `gogs_url` and `gogs_access_token`. File documents reuse
+  `cross_connector_utils/git_indexable_files.py`, as GitHub and GitLab do.

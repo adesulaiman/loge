@@ -3,6 +3,7 @@ import type {
   Connector,
   GithubConfig,
   GitlabConfig,
+  GogsConfig,
   JiraConfig,
   SlackConfig,
   ZulipConfig,
@@ -54,6 +55,12 @@ export const ConnectorTitle = ({
     additionalMetadata.set(
       t("repo"),
       `${typedConnector.connector_specific_config.project_owner}/${typedConnector.connector_specific_config.project_name}`
+    );
+  } else if (connector.source === "gogs") {
+    const typedConnector = connector as Connector<GogsConfig>;
+    additionalMetadata.set(
+      t("repo"),
+      `${typedConnector.connector_specific_config.repo_owner}/${typedConnector.connector_specific_config.repo_name}`
     );
   } else if (connector.source === "confluence") {
     const typedConnector = connector as Connector<ConfluenceConfig>;

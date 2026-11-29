@@ -861,6 +861,9 @@
         "gitlab": {
           "description": "الكود و CI/CD"
         },
+        "gogs": {
+          "description": "الكود والمشكلات"
+        },
         "slack": {
           "description": "مراسلة الفريق"
         },

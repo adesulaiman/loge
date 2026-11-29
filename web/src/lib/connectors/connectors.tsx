@@ -511,6 +511,69 @@ export const connectorConfigs: Record<
       },
     ],
   },
+  gogs: {
+    description: "Configure Gogs connector",
+    values: [
+      {
+        type: "text",
+        query: "Enter the repository owner:",
+        label: "Repository Owner",
+        name: "repo_owner",
+        optional: false,
+      },
+      {
+        type: "text",
+        query: "Enter the repository name:",
+        label: "Repository Name",
+        name: "repo_name",
+        optional: false,
+      },
+      {
+        type: "checkbox",
+        query: "Include repository files?",
+        label: "Include repository files",
+        name: "include_code_files",
+        description:
+          "Index the latest tip of the selected branch(es) — docs and source files. Does not index commit history.",
+        default: true,
+      },
+    ],
+    advanced_values: [
+      {
+        type: "select",
+        query: "Which branches should become knowledge?",
+        label: "Branch scope",
+        name: "branch_mode",
+        options: [
+          { name: "One branch (recommended)", value: "single" },
+          { name: "All branches", value: "all" },
+        ],
+        default: "single",
+        description:
+          "Index the latest commit tip of one branch, or every branch tip. Never indexes full commit history.",
+      },
+      {
+        type: "text",
+        query: "Enter the branch to index files from:",
+        label: "Branch",
+        name: "branch",
+        optional: true,
+        description:
+          "Used when branch scope is one branch. Leave blank for the repository's default branch. After changing this, trigger a re-index.",
+        visibleCondition: (values, _credential) =>
+          (values.branch_mode ?? "single") !== "all",
+      },
+      {
+        type: "checkbox",
+        query: "Include issues?",
+        label: "Include Issues",
+        name: "include_issues",
+        description:
+          "Index issues from the repository (Gogs has no pull request API)",
+        default: false,
+      },
+    ],
+  },
   bitbucket: {
     description: "Configure Bitbucket connector",
     subtext:

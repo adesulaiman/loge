@@ -29,6 +29,7 @@ from onyx.connectors.gitbook.config import GitbookConnectorConfig
 from onyx.connectors.github.config import GithubConnectorConfig
 from onyx.connectors.gitlab.config import GitlabConnectorConfig
 from onyx.connectors.gmail.config import GmailConnectorConfig
+from onyx.connectors.gogs.config import GogsConnectorConfig
 from onyx.connectors.gong.config import GongConnectorConfig
 from onyx.connectors.google_drive.config import GoogleDriveConnectorConfig
 from onyx.connectors.google_site.config import GoogleSitesConnectorConfig
@@ -98,6 +99,11 @@ CONNECTOR_CLASS_MAP = {
         module_path="onyx.connectors.gitlab.connector",
         class_name="GitlabConnector",
         config_class=GitlabConnectorConfig,
+    ),
+    DocumentSource.GOGS: ConnectorMapping(
+        module_path="onyx.connectors.gogs.connector",
+        class_name="GogsConnector",
+        config_class=GogsConnectorConfig,
     ),
     DocumentSource.GITBOOK: ConnectorMapping(
         module_path="onyx.connectors.gitbook.connector",

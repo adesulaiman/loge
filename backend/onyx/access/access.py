@@ -13,6 +13,7 @@ from onyx.access.utils import (
     EXTERNAL_GROUP_ACL_PREFIX,
     USER_EMAIL_ACL_PREFIX,
     prefix_user_email,
+    prefix_user_group,
 )
 from onyx.configs.constants import (
     CHAT_SESSION_ID_FILE_METADATA_KEY,
@@ -26,9 +27,12 @@ from onyx.db.connector_credential_pair import (
     has_guarded_cc_pairs,
 )
 from onyx.db.document import (
-    get_access_info_for_document,
     get_access_info_for_documents,
     get_cc_pair_ids_for_documents,
+)
+from onyx.db.group_access import (
+    fetch_group_names_for_documents,
+    fetch_group_names_for_user,
 )
 from onyx.db.models import (
     ChatMessage,
@@ -51,34 +55,11 @@ from onyx.utils.variable_functionality import (
 )
 
 
-def _get_access_for_document(
-    document_id: str,
-    db_session: Session,
-) -> DocumentAccess:
-    info = get_access_info_for_document(
-        db_session=db_session,
-        document_id=document_id,
-    )
-
-    doc_access = DocumentAccess.build(
-        user_emails=info[1] if info and info[1] else [],
-        user_groups=[],
-        external_user_emails=[],
-        external_user_group_ids=[],
-        is_public=info[2] if info else False,
-    )
-
-    return doc_access
-
-
 def get_access_for_document(
     document_id: str,
     db_session: Session,
 ) -> DocumentAccess:
-    versioned_get_access_for_document_fn = fetch_versioned_implementation(
-        "onyx.access.access", "_get_access_for_document"
-    )
-    return versioned_get_access_for_document_fn(document_id, db_session)
+    return get_access_for_documents([document_id], db_session)[document_id]
 
 
 def get_null_document_access() -> DocumentAccess:
@@ -125,10 +106,18 @@ def get_access_for_documents(
     db_session: Session,
 ) -> dict[str, DocumentAccess]:
     """Fetches all access information for the given documents."""
-    versioned_get_access_for_documents_fn = fetch_versioned_implementation(
-        "onyx.access.access", "_get_access_for_documents"
-    )
-    return versioned_get_access_for_documents_fn(document_ids, db_session)
+    access_by_id = _get_access_for_documents(document_ids, db_session)
+    group_names = fetch_group_names_for_documents(db_session, document_ids)
+    for document_id, names in group_names.items():
+        access = access_by_id[document_id]
+        access_by_id[document_id] = DocumentAccess.build(
+            user_emails=[email for email in access.user_emails if email],
+            user_groups=sorted(names),
+            external_user_emails=list(access.external_user_emails),
+            external_user_group_ids=list(access.external_user_group_ids),
+            is_public=access.is_public,
+        )
+    return access_by_id
 
 
 def _get_acl_for_user(
@@ -155,11 +144,14 @@ def _get_acl_for_user(
     }
 
 
-def get_acl_for_user(user: User, db_session: Session | None = None) -> set[str]:
-    versioned_acl_for_user_fn = fetch_versioned_implementation(
-        "onyx.access.access", "_get_acl_for_user"
-    )
-    return versioned_acl_for_user_fn(user, db_session)
+def get_acl_for_user(user: User, db_session: Session) -> set[str]:
+    acl = _get_acl_for_user(user, db_session)
+    if user.is_anonymous:
+        return acl
+    return acl | {
+        prefix_user_group(name)
+        for name in fetch_group_names_for_user(db_session, user.id)
+    }
 
 
 def source_should_fetch_permissions_during_indexing(source: DocumentSource) -> bool:

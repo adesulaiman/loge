@@ -5,6 +5,7 @@ from onyx.auth.permission_projection import user_group_permissions
 from onyx.auth.permissions import has_global_permission, require_permission
 from onyx.db.engine.sql_engine import get_session
 from onyx.db.enums import Permission
+from onyx.db.group_access import fetch_data_access_cc_pairs
 from onyx.db.group_management import (
     add_members,
     create_group,
@@ -12,11 +13,13 @@ from onyx.db.group_management import (
     fetch_groups,
     get_group,
     rename_group,
+    update_group,
     update_group_agents,
     update_group_document_sets,
-    update_members,
 )
 from onyx.db.models import User, UserGroup
+from onyx.error_handling.error_codes import OnyxErrorCode
+from onyx.error_handling.exceptions import OnyxError
 from onyx.server.features.groups.models import (
     AddUsersRequest,
     AgentsUpdate,
@@ -33,12 +36,13 @@ router = APIRouter(prefix="/manage")
 
 
 def _snapshot(group_id: int, user: User, db_session: Session) -> GroupSnapshot:
-    return _to_snapshot(get_group(db_session, group_id), user)
+    return _to_snapshot(get_group(db_session, group_id), user, db_session)
 
 
-def _to_snapshot(group: UserGroup, user: User) -> GroupSnapshot:
+def _to_snapshot(group: UserGroup, user: User, db_session: Session) -> GroupSnapshot:
     return GroupSnapshot.from_model(
         group,
+        data_access_cc_pairs=fetch_data_access_cc_pairs(db_session, group.id),
         mask_credential_prefix=get_security_settings().mask_credential_prefix,
         permissions=user_group_permissions(
             can_manage=True,
@@ -51,13 +55,25 @@ def _to_snapshot(group: UserGroup, user: User) -> GroupSnapshot:
     )
 
 
+def _assert_can_change_connector_access(user: User) -> None:
+    """Connector access decides who reads documents, so only a full admin sets it."""
+    if not has_global_permission(user, Permission.FULL_ADMIN_PANEL_ACCESS):
+        raise OnyxError(
+            OnyxErrorCode.INSUFFICIENT_PERMISSIONS,
+            "Only an admin can change connector access.",
+        )
+
+
 @router.get("/groups")
 def list_groups(
     include_default: bool = False,
     user: User = Depends(require_permission(Permission.READ_USER_GROUPS)),
     db_session: Session = Depends(get_session),
 ) -> list[GroupSnapshot]:
-    return [_to_snapshot(g, user) for g in fetch_groups(db_session, include_default)]
+    return [
+        _to_snapshot(g, user, db_session)
+        for g in fetch_groups(db_session, include_default)
+    ]
 
 
 @router.get("/groups/minimal")
@@ -77,7 +93,9 @@ def create_group_endpoint(
     user: User = Depends(require_permission(Permission.MANAGE_USER_GROUPS)),
     db_session: Session = Depends(get_session),
 ) -> GroupSnapshot:
-    group_id = create_group(db_session, body.name, body.user_ids)
+    if body.cc_pair_ids:
+        _assert_can_change_connector_access(user)
+    group_id = create_group(db_session, body.name, body.user_ids, body.cc_pair_ids)
     return _snapshot(group_id, user, db_session)
 
 
@@ -91,13 +109,17 @@ def rename_group_endpoint(
 
 
 @router.patch("/groups/{group_id}")
-def update_members_endpoint(
+def update_group_endpoint(
     group_id: int,
     body: GroupMembersUpdate,
     user: User = Depends(require_permission(Permission.MANAGE_USER_GROUPS)),
     db_session: Session = Depends(get_session),
 ) -> GroupSnapshot:
-    update_members(db_session, group_id, body.user_ids)
+    if body.cc_pair_ids is not None:
+        current = {pair.id for pair in fetch_data_access_cc_pairs(db_session, group_id)}
+        if current != set(body.cc_pair_ids):
+            _assert_can_change_connector_access(user)
+    update_group(db_session, group_id, body.user_ids, body.cc_pair_ids)
     return _snapshot(group_id, user, db_session)
 
 

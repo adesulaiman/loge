@@ -71,7 +71,7 @@ and §9).
 
 | Method | Path | Handler | Notes |
 |---|---|---|---|
-| GET/POST/PATCH/DELETE | `/manage/groups[/{id}]`, `/manage/groups/minimal`, `/manage/groups/{id}/{add-users,agents,document-sets}` | `backend/onyx/server/features/groups/api.py` | Tier-free group management used by the web app. `MANAGE_USER_GROUPS` (global only, no scoped managers) for writes, `READ_USER_GROUPS` for the list, `BASIC_ACCESS` for `/minimal`. Default groups keep members only. No permission toggles, managers, token limits or connector links. DB code: `backend/onyx/db/group_management.py`. |
+| GET/POST/PATCH/DELETE | `/manage/groups[/{id}]`, `/manage/groups/minimal`, `/manage/groups/{id}/{add-users,agents,document-sets}` | `backend/onyx/server/features/groups/api.py` | Tier-free group management used by the web app. `MANAGE_USER_GROUPS` (global only, no scoped managers) for writes, `READ_USER_GROUPS` for the list, `BASIC_ACCESS` for `/minimal`. Default groups keep members only. No permission toggles, managers or token limits. `cc_pair_ids` on create and `PATCH /manage/groups/{id}` sets the connectors a group may read (full admin only): an added pair becomes `PRIVATE`; a removed pair stays `PRIVATE`. Only `PUBLIC` and `PRIVATE` pairs qualify. DB code: `backend/onyx/db/group_management.py`, `backend/onyx/db/group_access.py`. |
 | GET/POST/PATCH/DELETE | `/admin/user-group[/{id}]` | `loge/server/user_group/api.py` | EE only. Gated by `Permission.MANAGE_USER_GROUPS` / `READ_USER_GROUPS`, several with `allow_scope=True` so a curator (group manager) can reach the handler; the handler itself must then re-check scope (GATE 2). |
 | GET | `/user-groups/minimal` | same file | `Permission.BASIC_ACCESS`; any authenticated user can list group names (not membership) for persona/document-set configuration UIs. |
 | PUT | `/admin/user-group/{id}/permissions` | same file | `Permission.MANAGE_USER_GROUPS` / `FULL_ADMIN_PANEL_ACCESS` depending on the specific route; sets what a group's members can do, not document access. |
@@ -206,7 +206,8 @@ OpenSearch chunk document
 - `DocumentAccess` (`access/models.py`): the in-memory union of `user_emails`,
   `user_groups`, `external_user_emails`, `external_user_group_ids`, `is_public`.
   `DocumentAccess.to_acl()` formats the indexed ACL (write path). The read path
-  builds the user's entries separately in `_get_acl_for_user`. Both sides use the
+  builds the user's entries separately in `get_acl_for_user` (emails, `PUBLIC`,
+  and `group:<name>` from `db/group_access.py`). Both sides use the
   prefix helpers in `access/utils.py`, so those helpers and `to_acl()` must agree.
 
 ---
@@ -234,18 +235,16 @@ external group ID can never collide in the same set:
 
 indexing/adapters/document_indexing_adapter.py:DocumentIndexingAdapter.prepare_enrichment
   └─ get_access_for_documents(document_ids, db_session)      access/access.py
-       └─ fetch_versioned_implementation("onyx.access.access", "_get_access_for_documents")
-            CE: onyx.access.access._get_access_for_documents
-                 → DocumentAccess.build(user_emails=..., user_groups=[], is_public=Document.is_public)
-            EE: ee.onyx.access.access._get_access_for_documents
-                 → calls the CE function first, then adds:
-                    - user_groups from fetch_user_groups_for_documents (the data-access
-                      groups of the document's PRIVATE cc-pairs; PUBLIC cc-pairs give their
-                      manage groups, which changes nothing; perm-synced pairs give none)
-                    - external_user_emails / external_user_group_ids from the Document row
-                    - is_public widened to True if the document is public in the source
-                      system, or "censoring only" applies for this source (see §4.5), or
-                      one of its external groups is in fetch_public_external_group_ids
+       ├─ _get_access_for_documents
+       │    → DocumentAccess.build(user_emails=..., user_groups=[], is_public=<any PUBLIC pair>)
+       └─ db/group_access.py:fetch_group_names_for_documents
+            → adds user_groups: the data-access groups of the document's PRIVATE pairs
+
+This path does not dispatch to `loge`. `loge/access/access.py` still defines
+`_get_access_for_documents` and `_get_acl_for_user`, but search and indexing do
+not call them. So external permission-sync access (external users and groups,
+source-public widening, censoring-only sources) is not applied: do not use `SYNC`
+connectors until `onyx/access/access.py` handles them.
 
 DocMetadataAwareIndexChunk.from_index_chunk(access=<DocumentAccess>, ...)
   └─ opensearch_document_index.py:generate_opensearch_filtered_access_control_list(access)

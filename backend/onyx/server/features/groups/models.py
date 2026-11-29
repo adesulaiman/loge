@@ -2,8 +2,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from onyx.db.models import ConnectorCredentialPair
 from onyx.db.models import UserGroup as UserGroupModel
-from onyx.server.documents.models import ConnectorCredentialPairDescriptor
+from onyx.server.documents.models import (
+    ConnectorCredentialPairDescriptor,
+    ConnectorSnapshot,
+    CredentialSnapshot,
+)
 from onyx.server.features.document_set.models import DocumentSet
 from onyx.server.features.persona.models import PersonaSnapshot
 from onyx.server.manage.models import UserInfo, UserPreferences
@@ -30,6 +35,7 @@ class GroupSnapshot(BaseModel):
         cls,
         group: UserGroupModel,
         *,
+        data_access_cc_pairs: list[ConnectorCredentialPair],
         mask_credential_prefix: bool,
         permissions: dict[str, bool],
     ) -> "GroupSnapshot":
@@ -56,7 +62,21 @@ class GroupSnapshot(BaseModel):
                 for rel in group.user_group_relationships
                 if rel.is_manager and rel.user_id is not None
             ],
-            cc_pairs=[],
+            cc_pairs=[
+                ConnectorCredentialPairDescriptor(
+                    id=pair.id,
+                    name=pair.name,
+                    connector=ConnectorSnapshot.from_connector_db_model(
+                        pair.connector, credential_ids=[pair.credential_id]
+                    ),
+                    credential=CredentialSnapshot.from_credential_db_model(
+                        pair.credential,
+                        mask_credential_prefix=mask_credential_prefix,
+                    ),
+                    access_type=pair.access_type,
+                )
+                for pair in data_access_cc_pairs
+            ],
             document_sets=[
                 DocumentSet.from_model(
                     ds, mask_credential_prefix=mask_credential_prefix
@@ -83,7 +103,7 @@ class MinimalGroup(BaseModel):
 class GroupCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     user_ids: list[UUID] = Field(default_factory=list)
-    # Accepted for web compatibility; connector links are not managed here.
+    # Connectors the group may read. Each one becomes private.
     cc_pair_ids: list[int] = Field(default_factory=list)
 
 
