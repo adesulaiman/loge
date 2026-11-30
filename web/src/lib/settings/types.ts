@@ -45,6 +45,9 @@ export interface Settings {
   // Visibility-only: hides the sidebar page; query-history APIs + recording stay on.
   hide_query_history_from_admin_panel?: boolean;
 
+  // Visibility-only: hides the "Upgrade Plan" sidebar item; licensing is unchanged.
+  hide_upgrade_plan?: boolean;
+
   deep_research_enabled?: boolean;
   multi_model_chat_enabled?: boolean;
   search_ui_enabled?: boolean;

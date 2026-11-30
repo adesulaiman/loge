@@ -128,6 +128,10 @@ HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL = (
     os.environ.get("HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL", "").lower() == "true"
 )
 
+# Visibility-only: hides the "Upgrade Plan" admin sidebar item. Does not change
+# the license tier or unlock features.
+HIDE_UPGRADE_PLAN = os.environ.get("HIDE_UPGRADE_PLAN", "").lower() == "true"
+
 #####
 # Web Configs
 #####

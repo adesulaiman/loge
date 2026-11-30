@@ -233,7 +233,8 @@ export function buildItems(
 
   if (
     userCanAccess(Permission.FULL_ADMIN_PANEL_ACCESS) &&
-    !flags.hasSubscription
+    !flags.hasSubscription &&
+    !flags.hideUpgradePlan
   ) {
     items.push({
       sectionId: null,

@@ -47,6 +47,7 @@ export interface FeatureFlags {
   tier: Tier | undefined;
   customAnalyticsEnabled: boolean;
   hasSubscription: boolean;
+  hideUpgradePlan: boolean;
   hooksEnabled: boolean;
   queryHistoryEnabled: boolean;
   craftAvailable: boolean;

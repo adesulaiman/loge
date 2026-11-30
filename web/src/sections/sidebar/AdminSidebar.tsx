@@ -74,6 +74,7 @@ export default function AdminSidebar() {
     tier,
     customAnalyticsEnabled,
     hasSubscription: hasSubscriptionOrLicense,
+    hideUpgradePlan: settings?.hide_upgrade_plan ?? false,
     hooksEnabled: settings?.hooks_enabled ?? false,
     queryHistoryEnabled:
       settings?.query_history_type !== "disabled" &&

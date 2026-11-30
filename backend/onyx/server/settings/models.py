@@ -80,6 +80,9 @@ class Settings(BaseModel):
     # Visibility-only: hides the sidebar page; query-history APIs + recording stay on.
     hide_query_history_from_admin_panel: bool = False
 
+    # Visibility-only: hides the "Upgrade Plan" sidebar item; licensing is unchanged.
+    hide_upgrade_plan: bool = False
+
     # Image processing settings
     image_extraction_and_analysis_enabled: bool | None = True
     image_analysis_max_size_mb: int | None = 20
