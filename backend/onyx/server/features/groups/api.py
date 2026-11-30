@@ -40,18 +40,21 @@ def _snapshot(group_id: int, user: User, db_session: Session) -> GroupSnapshot:
 
 
 def _to_snapshot(group: UserGroup, user: User, db_session: Session) -> GroupSnapshot:
+    permissions = user_group_permissions(
+        can_manage=True,
+        is_user_groups_admin=True,
+        is_full_admin=has_global_permission(user, Permission.FULL_ADMIN_PANEL_ACCESS),
+        is_default=group.is_default,
+    )
+    # These routes have no group permission or token limit endpoints, so the web
+    # must not offer or save them.
+    permissions["edit_permissions"] = False
+    permissions["edit_token_limits"] = False
     return GroupSnapshot.from_model(
         group,
         data_access_cc_pairs=fetch_data_access_cc_pairs(db_session, group.id),
         mask_credential_prefix=get_security_settings().mask_credential_prefix,
-        permissions=user_group_permissions(
-            can_manage=True,
-            is_user_groups_admin=True,
-            is_full_admin=has_global_permission(
-                user, Permission.FULL_ADMIN_PANEL_ACCESS
-            ),
-            is_default=group.is_default,
-        ),
+        permissions=permissions,
     )
 
 

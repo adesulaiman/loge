@@ -17,15 +17,9 @@ import {
   createGroup,
   updateAgentGroupSharing,
   updateDocSetGroupSharing,
-  saveTokenLimits,
-  saveGroupPermissions,
 } from "./svc";
 import { makeMemberTableColumns, PAGE_SIZE } from "./shared";
 import SharedGroupResources from "@/views/admin/GroupsPage/SharedGroupResources";
-import GroupPermissionsSection from "./GroupPermissionsSection";
-import TokenLimitSection from "./TokenLimitSection";
-import type { TokenLimit } from "./TokenLimitSection";
-import { useUser } from "@/providers/UserProvider";
 
 function CreateGroupPage() {
   const t = useTranslations("admin.groups");
@@ -37,20 +31,6 @@ function CreateGroupPage() {
   const [selectedCcPairIds, setSelectedCcPairIds] = useState<number[]>([]);
   const [selectedDocSetIds, setSelectedDocSetIds] = useState<number[]>([]);
   const [selectedAgentIds, setSelectedAgentIds] = useState<number[]>([]);
-  const [enabledPermissions, setEnabledPermissions] = useState<Set<string>>(
-    new Set()
-  );
-  const [tokenLimits, setTokenLimits] = useState<TokenLimit[]>([
-    {
-      tokenId: null,
-      enabled: true,
-      tokenBudget: null,
-      periodDays: null,
-      costBudgetDollars: null,
-    },
-  ]);
-
-  const { isAdmin } = useUser();
   const { rows: allRows, isLoading, error } = useGroupMemberCandidates();
 
   const memberColumns = useMemo(
@@ -77,12 +57,8 @@ function CreateGroupPage() {
         selectedUserIds,
         selectedCcPairIds
       );
-      if (isAdmin) {
-        await saveGroupPermissions(groupId, enabledPermissions);
-      }
       await updateAgentGroupSharing(groupId, [], selectedAgentIds);
       await updateDocSetGroupSharing(groupId, [], selectedDocSetIds);
-      await saveTokenLimits(groupId, tokenLimits, []);
       toast.success(t("create.toasts.created", { name: trimmed }));
       router.push("/admin/groups");
     } catch (e) {
@@ -175,12 +151,6 @@ function CreateGroupPage() {
             />
           </Section>
         )}
-        {isAdmin && (
-          <GroupPermissionsSection
-            enabledPermissions={enabledPermissions}
-            onPermissionsChange={setEnabledPermissions}
-          />
-        )}
 
         <SharedGroupResources
           selectedCcPairIds={selectedCcPairIds}
@@ -189,11 +159,6 @@ function CreateGroupPage() {
           onDocSetIdsChange={setSelectedDocSetIds}
           selectedAgentIds={selectedAgentIds}
           onAgentIdsChange={setSelectedAgentIds}
-        />
-
-        <TokenLimitSection
-          limits={tokenLimits}
-          onLimitsChange={setTokenLimits}
         />
       </SettingsLayouts.Body>
     </SettingsLayouts.Root>
