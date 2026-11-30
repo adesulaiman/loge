@@ -4,6 +4,7 @@ Gogs has no pull request API, so pull requests are not indexed.
 """
 
 import itertools
+import time
 from collections import deque
 from collections.abc import Iterable, Iterator
 from datetime import datetime, timezone
@@ -11,6 +12,8 @@ from typing import Any, TypeVar
 from urllib.parse import quote
 
 import requests
+from pydantic import BaseModel
+from typing_extensions import override
 
 from onyx.configs.app_configs import INDEX_BATCH_SIZE
 from onyx.configs.constants import DocumentSource
@@ -27,19 +30,30 @@ from onyx.connectors.exceptions import (
     UnexpectedValidationError,
 )
 from onyx.connectors.interfaces import (
+    CheckpointedConnector,
+    CheckpointOutput,
     GenerateDocumentsOutput,
+    GenerateSlimDocumentOutput,
     LoadConnector,
     PollConnector,
     SecondsSinceUnixEpoch,
+    SlimConnector,
 )
 from onyx.connectors.models import (
     BasicExpertInfo,
+    ConnectorCheckpoint,
+    ConnectorFailure,
     ConnectorMissingCredentialError,
     Document,
-    HierarchyNode,
+    DocumentFailure,
+    EntityFailure,
+    SlimDocument,
     TextSection,
 )
+from onyx.indexing.indexing_heartbeat import IndexingHeartbeatInterface
 from onyx.utils.logger import setup_logger
+from onyx.utils.retry_after import parse_retry_after_seconds
+from onyx.utils.retry_wrapper import retry_builder
 
 T = TypeVar("T")
 
@@ -50,6 +64,32 @@ ISSUE_STATES = ("open", "closed")
 # Gogs ends an issue list with an empty page. This stops a server that ignores
 # `page` and repeats the same page.
 MAX_ISSUE_PAGES = 10_000
+# Attempts for a request that fails with a network error, HTTP 429 or HTTP 5xx.
+REQUEST_ATTEMPTS = 6
+DEFAULT_RATE_LIMIT_WAIT_SECONDS = 30
+MAX_RATE_LIMIT_WAIT_SECONDS = 300
+
+
+class _TransientHTTPError(requests.HTTPError):
+    """An HTTP status that can succeed on a later attempt."""
+
+
+class _FileListing(BaseModel):
+    # Blob entries `{path, size}`.
+    files: list[dict[str, Any]]
+    # Directories that could not be listed, so `files` is incomplete.
+    failed_directories: list[tuple[str, str]] = []
+
+
+def _is_shallow(tree: dict[str, Any]) -> bool:
+    """True if a "recursive" tree response does not hold the full tree."""
+    if tree.get("truncated"):
+        return True
+    entries = tree.get("tree") or []
+    # Some Gogs servers ignore `recursive` and return only the top level.
+    return any(e.get("type") == "tree" for e in entries) and not any(
+        "/" in e.get("path", "") for e in entries
+    )
 
 
 def _batch(items: Iterable[T], batch_size: int) -> Iterator[list[T]]:
@@ -75,7 +115,12 @@ def _decode(content: bytes) -> str:
         return content.decode("latin-1")
 
 
-class GogsConnector(LoadConnector, PollConnector):
+class GogsConnector(
+    CheckpointedConnector[ConnectorCheckpoint],
+    SlimConnector,
+    LoadConnector,
+    PollConnector,
+):
     def __init__(
         self,
         repo_owner: str,
@@ -101,6 +146,7 @@ class GogsConnector(LoadConnector, PollConnector):
         self.base_url: str | None = None
         self._session: requests.Session | None = None
 
+    @override
     def load_credentials(self, credentials: dict[str, Any]) -> dict[str, Any] | None:
         self.base_url = credentials["gogs_url"].strip().rstrip("/")
         session = requests.Session()
@@ -121,11 +167,35 @@ class GogsConnector(LoadConnector, PollConnector):
     def _get(self, url: str, params: dict[str, Any] | None = None) -> requests.Response:
         if self._session is None:
             raise ConnectorMissingCredentialError("Gogs")
-        response = self._session.get(
-            url, params=params, timeout=REQUEST_TIMEOUT_SECONDS
+        session = self._session
+
+        @retry_builder(
+            tries=REQUEST_ATTEMPTS,
+            delay=1,
+            max_delay=30,
+            exceptions=(
+                requests.ConnectionError,
+                requests.Timeout,
+                requests.exceptions.ChunkedEncodingError,
+                _TransientHTTPError,
+            ),
         )
-        response.raise_for_status()
-        return response
+        def request() -> requests.Response:
+            response = session.get(url, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
+            status = response.status_code
+            if status == 429:
+                wait = parse_retry_after_seconds(response.headers.get("Retry-After"))
+                if wait is None:
+                    wait = DEFAULT_RATE_LIMIT_WAIT_SECONDS
+                time.sleep(min(wait, MAX_RATE_LIMIT_WAIT_SECONDS))
+            if status == 429 or status >= 500:
+                raise _TransientHTTPError(
+                    f"Gogs returned HTTP {status} for {url}", response=response
+                )
+            response.raise_for_status()
+            return response
+
+        return request()
 
     # ---- Repository metadata -----------------------------------------
 
@@ -146,8 +216,9 @@ class GogsConnector(LoadConnector, PollConnector):
 
     # ---- Files --------------------------------------------------------
 
-    def _list_files(self, branch: str) -> Iterator[dict[str, Any]]:
-        """Yield blob entries `{path, size}` at the tip of `branch`."""
+    def _list_files(self, branch: str) -> _FileListing:
+        """List the blobs at the tip of `branch`, in all directories."""
+        method = "trees API"
         try:
             tree = self._get(
                 f"{self._repo_api}/git/trees/{quote(branch, safe='')}",
@@ -156,34 +227,82 @@ class GogsConnector(LoadConnector, PollConnector):
         except requests.HTTPError as e:
             if e.response is None or e.response.status_code != 404:
                 raise
-            # Older Gogs has no git trees endpoint; walk the contents API.
-            yield from self._list_files_via_contents(branch)
-            return
-        for entry in tree.get("tree") or []:
-            if entry.get("type") == "blob":
-                yield {"path": entry["path"], "size": entry.get("size")}
+            # Older Gogs has no git trees endpoint.
+            tree = None
 
-    def _list_files_via_contents(self, branch: str) -> Iterator[dict[str, Any]]:
+        if tree is None or _is_shallow(tree):
+            method = "contents API"
+            listing = self._list_files_via_contents(branch)
+        else:
+            listing = _FileListing(
+                files=[
+                    {"path": entry["path"], "size": entry.get("size")}
+                    for entry in tree.get("tree") or []
+                    if entry.get("type") == "blob"
+                ]
+            )
+        logger.info(
+            "Listed %s files on Gogs branch %s with the %s (%s directories failed)",
+            len(listing.files),
+            branch,
+            method,
+            len(listing.failed_directories),
+        )
+        return listing
+
+    def _list_files_via_contents(self, branch: str) -> _FileListing:
+        """Walk the contents API. A subdirectory that fails is reported in the
+        result. A failure of the root, or of authentication, raises."""
+        result = _FileListing(files=[])
         queue: deque[str] = deque([""])
         while queue:
             current = queue.popleft()
-            listing = self._get(
-                f"{self._repo_api}/contents/{quote(current)}", params={"ref": branch}
-            ).json()
-            for entry in listing if isinstance(listing, list) else []:
+            try:
+                listing = self._get(
+                    f"{self._repo_api}/contents/{quote(current)}",
+                    params={"ref": branch},
+                ).json()
+                if not isinstance(listing, list):
+                    raise ValueError("the response is not a directory listing")
+            except (requests.RequestException, ValueError) as e:
+                status = (
+                    e.response.status_code
+                    if isinstance(e, requests.HTTPError) and e.response is not None
+                    else None
+                )
+                if not current or status in (401, 403):
+                    raise
+                logger.warning("Cannot list Gogs directory %s: %s", current, e)
+                result.failed_directories.append((current, str(e)))
+                continue
+            for entry in listing:
                 if entry.get("type") == "dir":
                     queue.append(entry["path"])
                 elif entry.get("type") == "file":
-                    yield {"path": entry["path"], "size": entry.get("size")}
+                    result.files.append(
+                        {"path": entry["path"], "size": entry.get("size")}
+                    )
+        return result
 
-    def _file_document(self, branch: str, path: str) -> Document | None:
+    def _web_url(self, branch: str, path: str) -> str:
         assert self.base_url is not None
+        return f"{self.base_url}/{self.repo_owner}/{self.repo_name}/src/{branch}/{path}"
+
+    @staticmethod
+    def _indexable_paths(listing: _FileListing) -> list[str]:
+        return [
+            f["path"]
+            for f in listing.files
+            if is_indexable_path(
+                f["path"], f["size"] if isinstance(f["size"], int) else None
+            )
+        ]
+
+    def _file_document(self, branch: str, path: str) -> Document:
         raw = self._get(
             f"{self._repo_api}/raw/{quote(branch, safe='')}/{quote(path)}"
         ).content
-        file_url = (
-            f"{self.base_url}/{self.repo_owner}/{self.repo_name}/src/{branch}/{path}"
-        )
+        file_url = self._web_url(branch, path)
         return Document(
             # Id includes the branch so the same path on two tips is two documents.
             id=file_url,
@@ -200,7 +319,7 @@ class GogsConnector(LoadConnector, PollConnector):
             },
         )
 
-    def _fetch_code_files(self) -> GenerateDocumentsOutput:
+    def _fetch_code_files(self) -> Iterator[Document | ConnectorFailure]:
         for branch in self._resolve_branches():
             logger.info(
                 "Indexing Gogs tip for %s/%s branch %s",
@@ -208,25 +327,27 @@ class GogsConnector(LoadConnector, PollConnector):
                 self.repo_name,
                 branch,
             )
-            files = (
-                f
-                for f in self._list_files(branch)
-                if is_indexable_path(
-                    f["path"], f["size"] if isinstance(f["size"], int) else None
+            listing = self._list_files(branch)
+            for directory, error in listing.failed_directories:
+                yield ConnectorFailure(
+                    failed_entity=EntityFailure(
+                        entity_id=self._web_url(branch, directory)
+                    ),
+                    failure_message=f"Cannot list directory {directory}: {error}",
                 )
-            )
-            for file_batch in _batch(files, self.batch_size):
-                docs: list[Document | HierarchyNode] = []
-                for entry in file_batch:
-                    try:
-                        doc = self._file_document(branch, entry["path"])
-                    except requests.RequestException as e:
-                        logger.warning("Skipping Gogs file %s: %s", entry["path"], e)
-                        continue
-                    if doc is not None:
-                        docs.append(doc)
-                if docs:
-                    yield docs
+            for path in self._indexable_paths(listing):
+                try:
+                    yield self._file_document(branch, path)
+                except requests.RequestException as e:
+                    logger.warning("Cannot fetch Gogs file %s: %s", path, e)
+                    url = self._web_url(branch, path)
+                    yield ConnectorFailure(
+                        failed_document=DocumentFailure(
+                            document_id=url, document_link=url
+                        ),
+                        failure_message=f"Cannot fetch file {path}: {e}",
+                        exception=e,
+                    )
 
     # ---- Issues -------------------------------------------------------
 
@@ -246,12 +367,15 @@ class GogsConnector(LoadConnector, PollConnector):
             seen_first = issues[0].get("id")
             yield from issues
 
-    def _issue_document(self, issue: dict[str, Any]) -> Document:
+    def _issue_url(self, issue: dict[str, Any]) -> str:
         assert self.base_url is not None
-        url = (
+        return (
             f"{self.base_url}/{self.repo_owner}/{self.repo_name}"
             f"/issues/{issue['number']}"
         )
+
+    def _issue_document(self, issue: dict[str, Any]) -> Document:
+        url = self._issue_url(issue)
         author = _author(issue.get("user"))
         return Document(
             id=url,
@@ -266,7 +390,7 @@ class GogsConnector(LoadConnector, PollConnector):
 
     def _fetch_issues(
         self, start: datetime | None, end: datetime | None
-    ) -> GenerateDocumentsOutput:
+    ) -> Iterator[Document]:
         def in_window(issue: dict[str, Any]) -> bool:
             updated = _parse_time(issue.get("updated_at"))
             if updated is None:
@@ -276,9 +400,9 @@ class GogsConnector(LoadConnector, PollConnector):
             return end is None or updated <= end
 
         for state in self._states():
-            issues = (i for i in self._iter_issues(state) if in_window(i))
-            for issue_batch in _batch(issues, self.batch_size):
-                yield [self._issue_document(i) for i in issue_batch]
+            for issue in self._iter_issues(state):
+                if in_window(issue):
+                    yield self._issue_document(issue)
 
     # ---- Connector interface ------------------------------------------
 
@@ -311,22 +435,83 @@ class GogsConnector(LoadConnector, PollConnector):
 
     def _fetch(
         self, start: datetime | None = None, end: datetime | None = None
-    ) -> GenerateDocumentsOutput:
+    ) -> Iterator[Document | ConnectorFailure]:
         if self.include_code_files:
             yield from self._fetch_code_files()
         if self.include_issues:
             yield from self._fetch_issues(start, end)
 
-    def load_from_state(self) -> GenerateDocumentsOutput:
-        return self._fetch()
-
-    def poll_source(
-        self, start: SecondsSinceUnixEpoch, end: SecondsSinceUnixEpoch
+    def _document_batches(
+        self, items: Iterator[Document | ConnectorFailure]
     ) -> GenerateDocumentsOutput:
-        return self._fetch(
+        documents = (item for item in items if isinstance(item, Document))
+        for batch in _batch(documents, self.batch_size):
+            yield list(batch)
+
+    @override
+    def load_from_checkpoint(
+        self,
+        start: SecondsSinceUnixEpoch,
+        end: SecondsSinceUnixEpoch,
+        checkpoint: ConnectorCheckpoint,
+    ) -> CheckpointOutput[ConnectorCheckpoint]:
+        # One step covers the whole repository.
+        yield from self._fetch(
             datetime.fromtimestamp(start, tz=timezone.utc),
             datetime.fromtimestamp(end, tz=timezone.utc),
         )
+        return ConnectorCheckpoint(has_more=False)
+
+    @override
+    def build_dummy_checkpoint(self) -> ConnectorCheckpoint:
+        return ConnectorCheckpoint(has_more=True)
+
+    @override
+    def validate_checkpoint_json(self, checkpoint_json: str) -> ConnectorCheckpoint:
+        return ConnectorCheckpoint.model_validate_json(checkpoint_json)
+
+    @override
+    def load_from_state(self) -> GenerateDocumentsOutput:
+        return self._document_batches(self._fetch())
+
+    @override
+    def poll_source(
+        self, start: SecondsSinceUnixEpoch, end: SecondsSinceUnixEpoch
+    ) -> GenerateDocumentsOutput:
+        return self._document_batches(
+            self._fetch(
+                datetime.fromtimestamp(start, tz=timezone.utc),
+                datetime.fromtimestamp(end, tz=timezone.utc),
+            )
+        )
+
+    def _slim_ids(self) -> Iterator[str]:
+        if self.include_code_files:
+            for branch in self._resolve_branches():
+                listing = self._list_files(branch)
+                # Pruning deletes what the listing omits, so it must be complete.
+                if listing.failed_directories:
+                    raise UnexpectedValidationError(
+                        f"Incomplete Gogs listing of branch {branch}: "
+                        f"{len(listing.failed_directories)} directories failed."
+                    )
+                for path in self._indexable_paths(listing):
+                    yield self._web_url(branch, path)
+        if self.include_issues:
+            for state in self._states():
+                for issue in self._iter_issues(state):
+                    yield self._issue_url(issue)
+
+    @override
+    def retrieve_all_slim_docs(
+        self,
+        start: SecondsSinceUnixEpoch | None = None,
+        end: SecondsSinceUnixEpoch | None = None,
+        callback: IndexingHeartbeatInterface | None = None,
+    ) -> GenerateSlimDocumentOutput:
+        """List all document ids for pruning, without file downloads."""
+        for batch in _batch(self._slim_ids(), self.batch_size):
+            yield [SlimDocument(id=doc_id) for doc_id in batch]
 
 
 def _parse_time(value: Any) -> datetime | None:

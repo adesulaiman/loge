@@ -683,8 +683,12 @@ lack of a key, ask instead. The shared helper
 - **The Gogs connector (`connectors/gogs/`) indexes repository files and issues
   only.** Gogs has no pull request API, so there is no PR option. It calls the
   REST API v1 with `Authorization: token <gogs_access_token>` and lists files
-  from `git/trees/{branch}?recursive=1`. On a 404 it falls back to the
-  `contents` API, which older Gogs versions need. Issue lists carry no state
+  from `git/trees/{branch}?recursive=1`. It walks the `contents` API instead on
+  a 404 (older Gogs), on `truncated: true`, and when the tree has directories but
+  no nested path (a server that ignores `recursive`). Requests retry network
+  errors, 429 and 5xx. Indexing is checkpointed (one step), so a file or
+  subdirectory that still fails becomes a `ConnectorFailure`. Pruning uses the
+  slim listing, which downloads no files and raises if any directory failed. Issue lists carry no state
   `all`, so the connector queries `open` and `closed` separately. Credentials
   are `gogs_url` and `gogs_access_token`. File documents reuse
   `cross_connector_utils/git_indexable_files.py`, as GitHub and GitLab do.

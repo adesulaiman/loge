@@ -6,9 +6,12 @@ import pytest
 import requests
 
 from onyx.configs.constants import DocumentSource
-from onyx.connectors.exceptions import CredentialExpiredError
-from onyx.connectors.gogs.connector import GogsConnector
-from onyx.connectors.models import Document
+from onyx.connectors.exceptions import (
+    CredentialExpiredError,
+    UnexpectedValidationError,
+)
+from onyx.connectors.gogs.connector import REQUEST_ATTEMPTS, GogsConnector
+from onyx.connectors.models import ConnectorFailure, Document, SlimDocument
 
 BASE = "https://git.example.com"
 API = f"{BASE}/api/v1/repos/acme/app"
@@ -107,3 +110,139 @@ def test_validate_maps_401_to_credential_error() -> None:
     connector = _connector({API: _response(None, 401)})
     with pytest.raises(CredentialExpiredError):
         connector.validate_connector_settings()
+
+
+@pytest.fixture(autouse=True)
+def _no_retry_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("time.sleep", lambda _: None)
+
+
+def _entry(path: str, kind: str) -> dict[str, Any]:
+    return {"path": path, "type": kind, "size": 1}
+
+
+def _nested_routes() -> dict[str, requests.Response]:
+    return {
+        API: _response({"default_branch": "main"}),
+        f"{API}/contents/": _response(
+            [_entry("README.md", "file"), _entry("web", "dir")]
+        ),
+        f"{API}/contents/web": _response([_entry("web/app.py", "file")]),
+        f"{API}/raw/main/README.md": _response(None, content=b"a"),
+        f"{API}/raw/main/web/app.py": _response(None, content=b"b"),
+    }
+
+
+def _names(connector: GogsConnector) -> list[str]:
+    return sorted(d.semantic_identifier for d in _docs(connector))
+
+
+def _run_checkpoint(connector: GogsConnector) -> list[Document | ConnectorFailure]:
+    output = connector.load_from_checkpoint(0, 1, connector.build_dummy_checkpoint())
+    return [i for i in output if isinstance(i, (Document, ConnectorFailure))]
+
+
+def _slim_ids(connector: GogsConnector) -> list[str]:
+    return sorted(
+        item.id
+        for batch in connector.retrieve_all_slim_docs()
+        for item in batch
+        if isinstance(item, SlimDocument)
+    )
+
+
+@pytest.mark.parametrize(
+    "tree",
+    [
+        {"tree": [_entry("README.md", "blob"), _entry("web", "tree")]},
+        {"tree": [_entry("web/x.py", "blob")], "truncated": True},
+    ],
+)
+def test_incomplete_tree_falls_back_to_contents(tree: dict[str, Any]) -> None:
+    routes = _nested_routes() | {f"{API}/git/trees/main": _response(tree)}
+    assert _names(_connector(routes)) == ["README.md", "web/app.py"]
+
+
+def test_recursive_tree_is_used_directly() -> None:
+    routes = _nested_routes() | {
+        f"{API}/git/trees/main": _response(
+            {"tree": [_entry("web", "tree"), _entry("web/app.py", "blob")]}
+        )
+    }
+    connector = _connector(routes)
+    assert _names(connector) == ["web/app.py"]
+    session = connector._session
+    assert isinstance(session, MagicMock)
+    assert not any("/contents/" in c.args[0] for c in session.get.call_args_list)
+
+
+def test_root_only_repository() -> None:
+    routes = _nested_routes() | {
+        f"{API}/git/trees/main": _response({"tree": [_entry("README.md", "blob")]})
+    }
+    assert _names(_connector(routes)) == ["README.md"]
+
+
+def test_missing_trees_endpoint_walks_all_directories() -> None:
+    assert _names(_connector(_nested_routes())) == ["README.md", "web/app.py"]
+
+
+@pytest.mark.parametrize("status", [429, 500])
+def test_transient_error_is_retried(status: int) -> None:
+    connector = _connector(_nested_routes())
+    session = connector._session
+    assert isinstance(session, MagicMock)
+    route = session.get.side_effect
+    failures = [_response(None, status)]
+
+    def flaky(url: str, **kwargs: Any) -> Any:
+        if url.endswith("/contents/web") and failures:
+            return failures.pop()
+        return route(url, **kwargs)
+
+    session.get.side_effect = flaky
+    assert _names(connector) == ["README.md", "web/app.py"]
+    assert not failures
+
+
+def test_failed_directory_is_reported_and_blocks_pruning() -> None:
+    routes = _nested_routes() | {f"{API}/contents/web": _response(None, 500)}
+    connector = _connector(routes)
+    items = _run_checkpoint(connector)
+    failures = [i for i in items if isinstance(i, ConnectorFailure)]
+    assert [f.failed_entity.entity_id for f in failures if f.failed_entity] == [
+        f"{BASE}/acme/app/src/main/web"
+    ]
+    assert len([i for i in items if isinstance(i, Document)]) == 1
+    session = connector._session
+    assert isinstance(session, MagicMock)
+    web_calls = [
+        c for c in session.get.call_args_list if c.args[0].endswith("/contents/web")
+    ]
+    assert len(web_calls) == REQUEST_ATTEMPTS
+    with pytest.raises(UnexpectedValidationError):
+        _slim_ids(connector)
+
+
+def test_failed_file_is_reported_and_kept_by_pruning() -> None:
+    routes = _nested_routes() | {f"{API}/raw/main/web/app.py": _response(None, 500)}
+    connector = _connector(routes)
+    failed = [
+        i.failed_document.document_id
+        for i in _run_checkpoint(connector)
+        if isinstance(i, ConnectorFailure) and i.failed_document
+    ]
+    assert failed == [f"{BASE}/acme/app/src/main/web/app.py"]
+    assert failed[0] in _slim_ids(connector)
+
+
+def test_all_branches_mode_lists_every_branch() -> None:
+    routes = _nested_routes() | {
+        f"{API}/branches": _response([{"name": "main"}, {"name": "dev"}]),
+        f"{API}/raw/dev/README.md": _response(None, content=b"a"),
+        f"{API}/raw/dev/web/app.py": _response(None, content=b"b"),
+    }
+    connector = _connector(routes, branch_mode="all")
+    ids = sorted(d.id for d in _docs(connector))
+    assert len(ids) == 4
+    assert _slim_ids(connector) == ids
