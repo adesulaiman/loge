@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/lib/uuid";
 import { useCallback, useMemo } from "react";
 import { useSWRConfig } from "swr";
 
@@ -1067,7 +1068,7 @@ export function useBuildStreaming() {
         const turn = await createTurn(
           sessionId,
           content,
-          crypto.randomUUID(),
+          randomUUID(),
           controller.signal,
           model,
           attachments

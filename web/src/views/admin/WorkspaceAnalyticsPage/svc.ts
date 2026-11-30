@@ -1,5 +1,6 @@
 /** API helpers for the Workspace Analytics page. */
 
+import { randomUUID } from "@/lib/uuid";
 import type { ErrorResponseBody } from "@/lib/fetcher";
 import { SWR_KEYS } from "@/lib/swr-keys";
 import { ReportPeriod } from "@/views/admin/WorkspaceAnalyticsPage/interfaces";
@@ -15,7 +16,7 @@ export async function generateUsageReport(
   period: ReportPeriod,
   signal: AbortSignal
 ): Promise<string> {
-  const reportId = crypto.randomUUID();
+  const reportId = randomUUID();
   const res = await fetch(USAGE_REPORT_URL, {
     method: "POST",
     credentials: "include",

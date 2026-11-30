@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/lib/uuid";
 import {
   useState,
   useEffect,
@@ -67,7 +68,7 @@ export default function PptxPreview({
     SWR_KEYS.buildSessionPptxPreview(sessionId, filePath),
     async () => ({
       ...(await fetchPptxPreview(sessionId, filePath)),
-      imageRevision: crypto.randomUUID(),
+      imageRevision: randomUUID(),
     }),
     revision,
     refreshKey,

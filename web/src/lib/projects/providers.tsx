@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/lib/uuid";
 import {
   createContext,
   useCallback,
@@ -53,14 +54,7 @@ import { useIncognitoOptional } from "@/providers/IncognitoProvider";
 export type { Project, ProjectFile } from "@/lib/projects/types";
 
 // Helper to generate unique temp IDs
-const generateTempId = () => {
-  try {
-    return `temp_${crypto.randomUUID()}`;
-  } catch {
-    // Extremely unlikely fallback
-    return `temp_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
-  }
-};
+const generateTempId = () => `temp_${randomUUID()}`;
 
 // Create optimistic file from File object
 const createOptimisticFile = (

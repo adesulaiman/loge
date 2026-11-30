@@ -1,3 +1,4 @@
+import { randomUUID } from "@/lib/uuid";
 import type { PreparedSkillFilesUpload } from "@/lib/skills/bundleUpload";
 import type { SkillBundleContents } from "@/lib/skills/types";
 
@@ -14,7 +15,7 @@ interface PendingSkillCreationDraft {
 let pendingDraft: PendingSkillCreationDraft | undefined;
 
 export function stageSkillCreationDraft(draft: SkillCreationDraft): string {
-  const id = crypto.randomUUID();
+  const id = randomUUID();
   pendingDraft = { id, draft };
   return id;
 }

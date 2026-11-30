@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/lib/uuid";
 import {
   createContext,
   useContext,
@@ -53,13 +54,7 @@ export interface BuildFile {
 }
 
 // Helper to generate unique temp IDs
-const generateTempId = () => {
-  try {
-    return `temp_${crypto.randomUUID()}`;
-  } catch {
-    return `temp_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
-  }
-};
+const generateTempId = () => `temp_${randomUUID()}`;
 
 // =============================================================================
 // File Validation (matches backend: build/configs.py and build/utils.py)

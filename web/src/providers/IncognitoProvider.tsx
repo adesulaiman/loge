@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/lib/uuid";
 import {
   createContext,
   useCallback,
@@ -75,7 +76,7 @@ export function IncognitoProvider({ children }: IncognitoProviderProps) {
   const toggleIncognito = useCallback(() => {
     if (incognitoLocked) return;
     const next = !incognitoEnabled;
-    setIncognitoSessionId(next ? crypto.randomUUID() : null);
+    setIncognitoSessionId(next ? randomUUID() : null);
     setIncognitoEnabled(next);
   }, [incognitoLocked, incognitoEnabled]);
 

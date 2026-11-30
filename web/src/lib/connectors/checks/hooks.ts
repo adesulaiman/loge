@@ -1,5 +1,6 @@
 "use client";
 
+import { randomUUID } from "@/lib/uuid";
 import {
   createElement,
   useCallback,
@@ -248,7 +249,7 @@ export function useConnectorChecks({
   const start = useCallback(
     async (rerun: DraftRerunMode) => {
       if (credentialId === null) return;
-      const draftKey: string = session?.draftKey ?? crypto.randomUUID();
+      const draftKey: string = session?.draftKey ?? randomUUID();
       const request: number = (session?.request ?? 0) + 1;
       await mutate<ConnectorChecksSession>(
         sessionKey,
