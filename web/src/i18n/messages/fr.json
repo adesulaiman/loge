@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "Logo"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "Logo de l’entreprise",
+          "updateButton": {
+            "label": "Mettre à jour le logo"
+          }
+        },
+        "name": {
+          "description": "Laissez le nom et le logo vides pour utiliser l’entreprise intégrée.",
+          "label": "Nom de l’entreprise"
+        },
+        "show": {
+          "description": "Affiche l’entreprise propriétaire sur la page de connexion et dans la barre latérale.",
+          "label": "Afficher l’entreprise"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "Logo"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

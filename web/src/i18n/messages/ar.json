@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "الشعار"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "شعار الشركة",
+          "updateButton": {
+            "label": "تحديث الشعار"
+          }
+        },
+        "name": {
+          "description": "اترك الاسم والشعار فارغين لاستخدام الشركة المدمجة.",
+          "label": "اسم الشركة"
+        },
+        "show": {
+          "description": "اعرض الشركة المالكة لهذا النظام في صفحة تسجيل الدخول والشريط الجانبي.",
+          "label": "إظهار الشركة"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "الشعار"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "ロゴ"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "会社ロゴ",
+          "updateButton": {
+            "label": "ロゴを更新"
+          }
+        },
+        "name": {
+          "description": "名前とロゴを空欄にすると、組み込みの会社情報を使用します。",
+          "label": "会社名"
+        },
+        "show": {
+          "description": "ログインページとサイドバーに、このシステムを所有する会社を表示します。",
+          "label": "会社を表示"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "ロゴ"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

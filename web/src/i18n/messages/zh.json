@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "Logo"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "公司徽标",
+          "updateButton": {
+            "label": "更新徽标"
+          }
+        },
+        "name": {
+          "description": "名称和徽标留空时使用内置公司信息。",
+          "label": "公司名称"
+        },
+        "show": {
+          "description": "在登录页面和侧边栏中显示拥有此系统的公司。",
+          "label": "显示公司"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "徽标"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

@@ -4,7 +4,8 @@ import { useAdminRouteTitle } from "@/lib/adminNavLabels";
 import { useTranslations } from "next-intl";
 import { SettingsLayouts, toast } from "@opal/layouts";
 import { ADMIN_ROUTES } from "@/lib/admin-routes";
-import { Button } from "@opal/components";
+import { Button, Divider } from "@opal/components";
+import OwnerBrandSettings from "./OwnerBrandSettings";
 import {
   AppearanceThemeSettings,
   AppearanceThemeSettingsRef,
@@ -27,6 +28,7 @@ const route = ADMIN_ROUTES.THEME;
 // unnecessary API fetches to get max-values.
 const CHAR_LIMITS = {
   application_name: 50,
+  owner_name: 100,
   custom_greeting_message: 50,
   custom_login_subtitle: 100,
   custom_header_content: 100,
@@ -45,6 +47,7 @@ export default function ThemePage() {
   const enterpriseSettings = settings.enterprise;
   const [selectedLogo, setSelectedLogo] = useState<File | null>(null);
   const [logoVersion, setLogoVersion] = useState(0);
+  const [selectedOwnerLogo, setSelectedOwnerLogo] = useState<File | null>(null);
   const appearanceSettingsRef = useRef<AppearanceThemeSettingsRef>(null);
   // The banner seeds Formik initialValues once, so the form renders only after
   // this fetch settles (a failed fetch counts as "no banner"). Background
@@ -112,6 +115,11 @@ export default function ThemePage() {
       .oneOf(["logo_and_name", "logo_only", "name_only"])
       .required(),
     use_custom_logo: Yup.boolean().required(),
+    show_owner: Yup.boolean().required(),
+    owner_name: Yup.string()
+      .max(CHAR_LIMITS.owner_name, maxCharsMessage(CHAR_LIMITS.owner_name))
+      .nullable(),
+    use_custom_owner_logo: Yup.boolean().required(),
     custom_greeting_message: Yup.string()
       .max(
         CHAR_LIMITS.custom_greeting_message,
@@ -228,6 +236,10 @@ export default function ThemePage() {
         logo_display_style:
           enterpriseSettings?.logo_display_style || "logo_and_name",
         use_custom_logo: enterpriseSettings?.use_custom_logo || false,
+        show_owner: enterpriseSettings?.show_owner ?? true,
+        owner_name: enterpriseSettings?.owner_name || "",
+        use_custom_owner_logo:
+          enterpriseSettings?.use_custom_owner_logo || false,
         custom_greeting_message:
           enterpriseSettings?.custom_greeting_message || "",
         custom_login_subtitle: enterpriseSettings?.custom_login_subtitle || "",
@@ -275,12 +287,33 @@ export default function ThemePage() {
           values.use_custom_logo = true;
         }
 
+        if (selectedOwnerLogo) {
+          const formData = new FormData();
+          formData.append("file", selectedOwnerLogo);
+          const response = await fetch("/api/admin/theme/owner-logo", {
+            method: "PUT",
+            body: formData,
+          });
+          if (!response.ok) {
+            const errorMsg = (await response.json()).detail;
+            alert(t("page.logoUploadFailed.message", { error: errorMsg }));
+            formikHelpers.setSubmitting(false);
+            return;
+          }
+          setSelectedOwnerLogo(null);
+          logoUploaded = true;
+          values.use_custom_owner_logo = true;
+        }
+
         // Update enterprise settings
         const success = await updateEnterpriseSettings({
           application_name: values.application_name || null,
           use_custom_logo: values.use_custom_logo,
           use_custom_logotype: enterpriseSettings?.use_custom_logotype || false,
           logo_display_style: values.logo_display_style || null,
+          show_owner: values.show_owner,
+          owner_name: values.owner_name.trim() || null,
+          use_custom_owner_logo: values.use_custom_owner_logo,
           custom_nav_items: enterpriseSettings?.custom_nav_items || [],
           custom_greeting_message: values.custom_greeting_message || null,
           custom_login_subtitle: values.custom_login_subtitle?.trim() || null,
@@ -355,7 +388,7 @@ export default function ThemePage() {
         setTouched,
         submitForm,
       }) => {
-        const hasLogoChange = !!selectedLogo;
+        const hasLogoChange = !!selectedLogo || !!selectedOwnerLogo;
 
         return (
           <Form className="w-full h-full">
@@ -392,6 +425,13 @@ export default function ThemePage() {
                   setSelectedLogo={setSelectedLogo}
                   logoVersion={logoVersion}
                   charLimits={CHAR_LIMITS}
+                />
+                <Divider />
+                <OwnerBrandSettings
+                  selectedLogo={selectedOwnerLogo}
+                  setSelectedLogo={setSelectedOwnerLogo}
+                  logoVersion={logoVersion}
+                  nameLimit={CHAR_LIMITS.owner_name}
                 />
               </SettingsLayouts.Body>
             </SettingsLayouts.Root>

@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "Logo"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "Company Logo",
+          "updateButton": {
+            "label": "Update Logo"
+          }
+        },
+        "name": {
+          "description": "Leave the name and logo empty to use the built-in company.",
+          "label": "Company Name"
+        },
+        "show": {
+          "description": "Show the company that owns this deployment on the login page and in the sidebar.",
+          "label": "Show Company"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "Logo"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

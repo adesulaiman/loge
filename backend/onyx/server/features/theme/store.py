@@ -4,6 +4,7 @@ from onyx.key_value_store.interface import KvKeyNotFoundError
 from onyx.server.features.theme.models import ThemeSettings
 
 THEME_LOGO_FILE_ID = "loge_theme_logo"
+THEME_OWNER_LOGO_FILE_ID = "loge_theme_owner_logo"
 
 
 def load_theme_settings() -> ThemeSettings:

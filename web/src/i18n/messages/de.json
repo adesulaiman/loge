@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "Logo"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "Unternehmenslogo",
+          "updateButton": {
+            "label": "Logo aktualisieren"
+          }
+        },
+        "name": {
+          "description": "Name und Logo leer lassen, um das integrierte Unternehmen zu verwenden.",
+          "label": "Unternehmensname"
+        },
+        "show": {
+          "description": "Zeigt das Betreiberunternehmen auf der Anmeldeseite und in der Seitenleiste an.",
+          "label": "Unternehmen anzeigen"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "Logo"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

@@ -29,6 +29,7 @@ PUBLIC_ENDPOINT_SPECS = [
     # public workspace appearance (name, logo, login text)
     ("/theme", {"GET"}),
     ("/theme/logo", {"GET"}),
+    ("/theme/owner-logo", {"GET"}),
     # liveness: just returns 200 to validate that the process is up
     ("/health", {"GET"}),
     # readiness: 200 while the server can serve traffic, 503 when saturated

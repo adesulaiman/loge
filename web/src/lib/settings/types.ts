@@ -151,6 +151,11 @@ export interface EnterpriseSettings {
   use_custom_logotype: boolean;
   logo_display_style: "logo_and_name" | "logo_only" | "name_only" | null;
 
+  // Company that owns the deployment.
+  show_owner?: boolean;
+  owner_name?: string | null;
+  use_custom_owner_logo?: boolean;
+
   // custom navigation
   custom_nav_items: NavigationItem[];
 
@@ -219,6 +224,8 @@ export interface AppSettings extends Settings {
    * new logo.
    */
   logoUrl: string | null;
+  /** URL of the uploaded company logo, or `null` when none is set. */
+  ownerLogoUrl: string | null;
   /** False when DISABLE_VECTOR_DB is set server-side. */
   vectorDbEnabled: boolean;
   isLoading: boolean;

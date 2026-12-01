@@ -47,6 +47,17 @@ The web app reads and writes theming through these MIT routes. They need no tier
 | GET | `/theme/logo` | Public. 404 if none uploaded. |
 | PUT | `/admin/theme` | `FULL_ADMIN_PANEL_ACCESS`. |
 | PUT | `/admin/theme/logo` | `FULL_ADMIN_PANEL_ACCESS`. PNG, JPEG or WebP, 2 MB maximum. |
+| GET | `/theme/owner-logo` | Public. Company logo. 404 if none uploaded. |
+| PUT | `/admin/theme/owner-logo` | `FULL_ADMIN_PANEL_ACCESS`. Same limits as the app logo. |
+
+**Company (owner) branding.** `ThemeSettings` has `show_owner`, `owner_name` and
+`use_custom_owner_logo`. `web/src/lib/app/owner.ts:useOwnerBrand` resolves them for the
+login badge (`OwnerBadge`) and for the line under the sidebar application name. With no
+name and no logo, the built-in owner (`common.owner.label`, `/axon-logo.png`) shows.
+`show_owner = false` hides both places. `HIDE_ONYX_BRANDING` still hides the sidebar line.
+
+**Product mark.** `Logo` draws the custom logo wherever the app refers to itself,
+including Craft surfaces. A custom logo without an application name shows in the sidebar.
 
 ### Admin endpoints (router prefix `/admin/enterprise-settings`,
 `backend/loge/server/enterprise_settings/api.py`)

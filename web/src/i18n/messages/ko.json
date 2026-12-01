@@ -8001,6 +8001,22 @@
         "logo": {
           "alt": "로고"
         }
+      },
+      "owner": {
+        "logo": {
+          "label": "회사 로고",
+          "updateButton": {
+            "label": "로고 업데이트"
+          }
+        },
+        "name": {
+          "description": "이름과 로고를 비워 두면 기본 제공 회사를 사용합니다.",
+          "label": "회사 이름"
+        },
+        "show": {
+          "description": "로그인 페이지와 사이드바에 이 시스템을 소유한 회사를 표시합니다.",
+          "label": "회사 표시"
+        }
       }
     },
     "tokenRateLimits": {
@@ -12053,9 +12069,6 @@
     "logo": {
       "image": {
         "alt": "로고"
-      },
-      "poweredBy": {
-        "label": "PT Axon Integra Solution"
       }
     },
     "modelSelectors": {

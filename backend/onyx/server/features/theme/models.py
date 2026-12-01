@@ -20,6 +20,12 @@ class ThemeSettings(BaseModel):
     use_custom_logotype: bool = False
     logo_display_style: LogoDisplayStyle | None = None
 
+    # The company that owns the deployment. Without a name or logo the web app
+    # shows its built-in owner.
+    show_owner: bool = True
+    owner_name: str | None = Field(default=None, max_length=100)
+    use_custom_owner_logo: bool = False
+
     custom_nav_items: list[NavigationItem] = Field(default_factory=list, max_length=20)
 
     custom_lower_disclaimer_content: str | None = Field(default=None, max_length=500)

@@ -104,6 +104,9 @@ export function useSettings(): AppSettings {
     logoUrl: enterprise?.use_custom_logo
       ? `/api/theme/logo?v=${logoBuster}`
       : null,
+    ownerLogoUrl: enterprise?.use_custom_owner_logo
+      ? `/api/theme/owner-logo?v=${logoBuster}`
+      : null,
     vectorDbEnabled:
       !settingsLoading && !settingsError && core.vector_db_enabled !== false,
     isLoading:

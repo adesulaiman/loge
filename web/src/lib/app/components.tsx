@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSettings } from "@/lib/settings/hooks";
+import { useOwnerBrand } from "@/lib/app/owner";
 import { DEFAULT_LOGO_SIZE_PX } from "@/lib/constants";
 import { cn } from "@opal/utils";
 import Text from "@/refresh-components/texts/Text";
@@ -10,8 +11,8 @@ import { SvgOnyxLogo, SvgOnyxLogoTyped } from "@opal/logos";
 import { IconProps } from "@opal/types";
 
 export interface LogoProps extends IconProps {
-  // Always render the real Onyx mark, ignoring the enterprise custom logo.
-  // Used by Onyx-branded surfaces like Craft.
+  // Surfaces like Craft that use the product wordmark. A custom logo or
+  // application name still replaces it.
   onyxBranded?: boolean;
 }
 
@@ -20,12 +21,12 @@ export interface LogoProps extends IconProps {
  * mark otherwise. Shaped like an Opal icon, so it fits any `icon` slot and
  * honours the size or style the slot passes.
  */
-export function Logo({ size, className, style, onyxBranded }: LogoProps) {
+export function Logo({ size, className, style }: LogoProps) {
   const t = useTranslations("common");
   const resolvedSize = size ?? DEFAULT_LOGO_SIZE_PX;
   const { logoUrl } = useSettings();
 
-  if (onyxBranded || !logoUrl) {
+  if (!logoUrl) {
     return (
       <SvgOnyxLogo
         size={resolvedSize}
@@ -67,13 +68,13 @@ export function FoldableLogo({
   className,
   onyxBranded,
 }: FoldableLogoProps) {
-  const t = useTranslations("common");
   const resolvedSize = size ?? DEFAULT_LOGO_SIZE_PX;
-  const { enterprise, hide_onyx_branding, isLoading } = useSettings();
+  const { enterprise, hide_onyx_branding, logoUrl } = useSettings();
+  const owner = useOwnerBrand();
   const logoDisplayStyle = enterprise?.logo_display_style;
   const applicationName = enterprise?.application_name;
 
-  if (onyxBranded) {
+  if (onyxBranded && !logoUrl && !applicationName) {
     return folded ? (
       <Logo onyxBranded size={resolvedSize} className={className} />
     ) : (
@@ -96,15 +97,14 @@ export function FoldableLogo({
             {opts.includeName && (
               <Truncated headingH3>{applicationName}</Truncated>
             )}
-            {/* Wait for settings so a hidden tagline never flashes. */}
-            {!isLoading && !hide_onyx_branding && (
+            {owner.visible && owner.name && !hide_onyx_branding && (
               <Text
                 secondaryBody
                 text03
                 className={"line-clamp-1 truncate"}
                 nowrap
               >
-                {t("logo.poweredBy.label")}
+                {owner.name}
               </Text>
             )}
           </div>
@@ -124,8 +124,11 @@ export function FoldableLogo({
   }
 
   // Handle "logo_and_name" or default behavior
-  return applicationName ? (
-    renderNameAndPoweredBy({ includeLogo: true, includeName: true })
+  return applicationName || logoUrl ? (
+    renderNameAndPoweredBy({
+      includeLogo: true,
+      includeName: Boolean(applicationName),
+    })
   ) : folded ? (
     <Logo size={resolvedSize} className={className} />
   ) : (
