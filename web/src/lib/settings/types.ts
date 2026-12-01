@@ -55,6 +55,8 @@ export interface Settings {
   multi_model_chat_enabled?: boolean;
   search_ui_enabled?: boolean;
   auto_detect_search_filters?: boolean;
+  // False makes API and MCP search run with no LLM calls.
+  search_llm_enabled?: boolean;
 
   // Image processing settings
   image_extraction_and_analysis_enabled?: boolean;

@@ -1881,6 +1881,10 @@
         "tierTooltip": "Die Aufbewahrung des Chat-Verlaufs ist eine Funktion des Enterprise-Tarifs.",
         "title": "Chat-Verlauf aufbewahren"
       },
+      "searchLlm": {
+        "description": "Das Standard-LLM erweitert Suchanfragen und wählt Ergebnisse aus. Deaktivieren, um ohne LLM-Aufrufe zu suchen.",
+        "title": "LLM in API- und MCP-Suche verwenden"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "Business-Tarif"

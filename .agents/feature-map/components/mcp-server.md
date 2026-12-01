@@ -243,6 +243,9 @@ Claude Desktop -> POST /  (MCP tool call, bearer token)      mcp_server/api.py (
             -> search_tool.run(...)                            tools/tool_implementations/search/search_tool.py
 ```
 
+With the `search_llm_enabled` setting off, `/search` runs retrieval only and
+needs no default LLM.
+
 The `/search` endpoint (`server/features/search/api.py:search`) is the same
 endpoint `[[internal-search]]` documents as the programmatic entry point for
 "onyx-cli, Craft sandbox, integrations." It resolves the caller from the

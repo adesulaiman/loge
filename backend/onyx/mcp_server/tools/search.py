@@ -310,7 +310,8 @@ async def search_indexed_documents(
     both is rejected.
 
     Returns ``{"results": [{title, url, source_type, content, updated_at},
-    ...]}``. Results are ordered by LLM-judged relevance. ``content`` is the
+    ...]}``. If an admin turns off LLM search, results are ordered by retrieval
+    score. Otherwise results are ordered by LLM-judged relevance. ``content`` is the
     full chunk of the document the LLM selected; in the rare case the LLM
     selection step yields no full chunk for a doc, it falls back to the
     short search blurb.

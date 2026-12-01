@@ -2,6 +2,7 @@
 
 Runs the full SearchTool.run() pipeline — the same multi-stage search that
 powers chat mode. Returns ranked results without generating an LLM answer.
+When the `search_llm_enabled` setting is off, runs retrieval only and calls no LLM.
 
 Intended for programmatic consumers (onyx-cli, Craft sandbox, integrations).
 
@@ -41,6 +42,7 @@ from onyx.server.features.search.models import (
     SearchResponse,
     SearchResult,
 )
+from onyx.server.features.search.retrieval_only import retrieval_only_search
 from onyx.server.manage.llm.models import LLMProviderView
 from onyx.server.query_and_chat.placement import Placement
 from onyx.server.query_and_chat.token_limit import check_token_rate_limits
@@ -54,6 +56,24 @@ from onyx.utils.fleet_query_telemetry import telemetry_query
 from shared_configs.contextvars import get_current_tenant_id
 
 router = APIRouter(prefix="/search")
+
+
+def _to_search_response(results_json: str) -> SearchResponse:
+    """Map JSON result entries to SearchResults (one per merged section)."""
+    entries = json.loads(results_json)["results"] if results_json else []
+    return SearchResponse(
+        results=[
+            SearchResult(
+                citation_id=entry["document"],
+                title=entry["title"],
+                content=entry["content"],
+                link=entry.get("url"),
+                source_type=entry["source_type"],
+                updated_at=entry.get("updated_at"),
+            )
+            for entry in entries
+        ],
+    )
 
 
 @router.post(
@@ -80,6 +100,10 @@ def search(
     ranked sections without generating an answer. Results are ordered most
     relevant first and are always filtered by the calling user's document
     permissions.
+
+    When an admin turns off `search_llm_enabled`, the search runs retrieval and
+    section merging only. `provider`, `model` and `skip_query_expansion` then
+    have no effect.
     """
     # 1. Load persona
     persona = None
@@ -108,7 +132,32 @@ def search(
             hierarchy_node_ids=[],
         )
 
-    # 2. Get LLM
+    # 2. Build filters. The public time_cutoff maps onto the internal
+    # updated_at_range lower bound; TimeRange coerces naive bounds to UTC.
+    base_filters = BaseFilters(
+        source_type=request.sources,
+        document_set=request.document_sets,
+        updated_at_range=(
+            TimeRange(start=request.time_cutoff)
+            if request.time_cutoff is not None
+            else None
+        ),
+        tags=request.tags,
+    )
+
+    settings = load_settings()
+    if settings.search_llm_enabled is False:
+        return _to_search_response(
+            retrieval_only_search(
+                query=request.query,
+                user=user,
+                db_session=db_session,
+                persona_search_info=persona_search_info,
+                filters=base_filters,
+            )
+        )
+
+    # 3. Get LLM
     if request.provider:
         provider_model = fetch_existing_llm_provider(request.provider, db_session)
         if not provider_model:
@@ -143,19 +192,6 @@ def search(
         llm_provider_api_key=llm.config.api_key,
     )
 
-    # 3. Build filters. The public time_cutoff maps onto the internal
-    # updated_at_range lower bound; TimeRange coerces naive bounds to UTC.
-    base_filters = BaseFilters(
-        source_type=request.sources,
-        document_set=request.document_sets,
-        updated_at_range=(
-            TimeRange(start=request.time_cutoff)
-            if request.time_cutoff is not None
-            else None
-        ),
-        tags=request.tags,
-    )
-
     # 4. Get document index
     search_settings = get_current_search_settings(db_session)
     document_index = get_default_document_index(search_settings, None)
@@ -185,7 +221,7 @@ def search(
         persona_id_filter=None,
         slack_context=None,
         enable_slack_search=True,
-        auto_detect_filters=load_settings().auto_detect_search_filters is not False,
+        auto_detect_filters=settings.auto_detect_search_filters is not False,
     )
 
     # 7. Run search
@@ -207,19 +243,4 @@ def search(
         queries=[request.query],
     )
 
-    # 8. Map LLM-facing JSON entries to SearchResults (one per merged section).
-    llm_facing_text = tool_response.llm_facing_response
-    entries = json.loads(llm_facing_text)["results"] if llm_facing_text else []
-    return SearchResponse(
-        results=[
-            SearchResult(
-                citation_id=entry["document"],
-                title=entry["title"],
-                content=entry["content"],
-                link=entry.get("url"),
-                source_type=entry["source_type"],
-                updated_at=entry.get("updated_at"),
-            )
-            for entry in entries
-        ],
-    )
+    return _to_search_response(tool_response.llm_facing_response)

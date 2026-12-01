@@ -56,7 +56,7 @@ controls.
 
 | Method | Path | Handler | Scope |
 |---|---|---|---|
-| PATCH | `/admin/settings` | `backend/onyx/server/settings/api.py` | Admin. Workspace `Settings` blob (company name/description, `auto_detect_search_filters`, `multi_model_chat_enabled`, `deep_research_enabled`, `search_ui_enabled`, retention, query-history policy, file limits, `anonymous_user_enabled`, `disable_default_assistant`). |
+| PATCH | `/admin/settings` | `backend/onyx/server/settings/api.py` | Admin. Workspace `Settings` blob (company name/description, `auto_detect_search_filters`, `search_llm_enabled`, `multi_model_chat_enabled`, `deep_research_enabled`, `search_ui_enabled`, retention, query-history policy, file limits, `anonymous_user_enabled`, `disable_default_assistant`). |
 | GET | `/settings` | `backend/onyx/server/settings/api.py` | Public read of the same blob, consumed by both admin and app UI. |
 | GET `/admin/default-assistant/configuration`, PATCH `/admin/default-assistant` | `backend/onyx/server/features/default_assistant/api.py:get_default_assistant_configuration`, `update_default_assistant` | Admin. Default persona's `tool_ids` and `system_prompt`. |
 | POST/DELETE | `/admin/llm/default-chat-naming` | `backend/onyx/server/manage/llm/api.py` | Admin. Sets or clears the model used to auto-name new chats; unrelated to prompt content but lives on this page. |
@@ -153,6 +153,7 @@ Every row is one setting, traced from its UI control through storage to where
 | Memories | Written automatically by `MemoryTool`; read toggle is user-controlled | `Memory` table | `UserMemoryContext.memories` → `USER_MEMORIES_PROMPT` (only if `user.use_memories`, §4.3) |
 | Default agent system prompt | Admin, `/admin/chat-preferences` "System Prompt" modal | `Persona.system_prompt` for the default persona | `prompt_utils.py:get_default_base_system_prompt` → base of `build_system_prompt` |
 | Default agent tool set | Admin, `/admin/chat-preferences` tool toggles | `Persona.tools` (default persona) | Gates which per-tool guidance sections `build_system_prompt` appends |
+| `search_llm_enabled` | Admin, "Use LLM in API and MCP Search" toggle | `Settings.search_llm_enabled` (KV) | Not a prompt section: read in `server/features/search/api.py`. Off means `POST /search` runs retrieval only. Chat is not affected |
 | `auto_detect_search_filters` | Admin, "Auto-detect filters" toggle | `Settings.auto_detect_search_filters` (KV) | Not a prompt section: read directly in `process_message.py` and `server/features/search/api.py` to decide whether a turn runs filter auto-detection at all |
 | Reminder text (persona task prompt) | **Not settable on this page.** Owned by [[agents-personas]] (`Persona.task_prompt`), edited per-agent | `Persona.task_prompt` | `prompt_utils.py:build_reminder_message`, placed last by [[context-assembly]] §4.5 |
 

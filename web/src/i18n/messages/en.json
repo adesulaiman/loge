@@ -1881,6 +1881,10 @@
         "tierTooltip": "Chat history retention is an Enterprise Plan feature.",
         "title": "Keep Chat History"
       },
+      "searchLlm": {
+        "description": "Use the default LLM to expand queries and select results. Turn off to search with no LLM calls.",
+        "title": "Use LLM in API and MCP Search"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "Business Plan"

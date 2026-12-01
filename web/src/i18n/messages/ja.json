@@ -1881,6 +1881,10 @@
         "tierTooltip": "チャット履歴の保持は Enterprise プランの機能です。",
         "title": "チャット履歴の保持"
       },
+      "searchLlm": {
+        "description": "デフォルトの LLM でクエリを拡張し、結果を選択します。オフにすると LLM を呼び出さずに検索します。",
+        "title": "API と MCP の検索で LLM を使用"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "Business プラン"

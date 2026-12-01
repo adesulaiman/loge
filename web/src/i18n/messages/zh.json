@@ -1881,6 +1881,10 @@
         "tierTooltip": "对话历史保留是企业版套餐的功能。",
         "title": "保留对话历史"
       },
+      "searchLlm": {
+        "description": "使用默认 LLM 扩展查询并筛选结果。关闭后搜索不调用任何 LLM。",
+        "title": "在 API 和 MCP 搜索中使用 LLM"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "商业版套餐"

@@ -55,6 +55,8 @@ class Settings(BaseModel):
     multi_model_chat_enabled: bool | None = True
     search_ui_enabled: bool | None = True
     auto_detect_search_filters: bool | None = True
+    # False makes POST /search (API and MCP) return retrieval results with no LLM calls.
+    search_llm_enabled: bool | None = True
 
     # Whether EE features are unlocked for use.
     # Depends on license status: True when the user has a valid license

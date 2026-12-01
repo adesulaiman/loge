@@ -1881,6 +1881,10 @@
         "tierTooltip": "La conservation de l'historique des discussions est une fonctionnalité du forfait Enterprise.",
         "title": "Conserver l'historique des discussions"
       },
+      "searchLlm": {
+        "description": "Utilise le LLM par défaut pour étendre les requêtes et sélectionner les résultats. Désactivez-le pour rechercher sans appel au LLM.",
+        "title": "Utiliser un LLM dans la recherche API et MCP"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "Forfait Business"

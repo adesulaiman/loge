@@ -1881,6 +1881,10 @@
         "tierTooltip": "La retención del historial de chats es una función del plan Enterprise.",
         "title": "Conservar el historial de chats"
       },
+      "searchLlm": {
+        "description": "Usa el LLM predeterminado para ampliar consultas y seleccionar resultados. Desactívelo para buscar sin llamadas al LLM.",
+        "title": "Usar LLM en la búsqueda por API y MCP"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "Plan Business"

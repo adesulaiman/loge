@@ -1046,6 +1046,18 @@ export default function ChatPreferencesPage() {
                 </InputHorizontal>
               </Disabled>
               <InputHorizontal
+                title={t("searchLlm.title")}
+                description={t("searchLlm.description")}
+                withLabel
+              >
+                <InputSwitch
+                  checked={s.search_llm_enabled ?? true}
+                  onCheckedChange={(checked) => {
+                    void saveSettings({ search_llm_enabled: checked });
+                  }}
+                />
+              </InputHorizontal>
+              <InputHorizontal
                 title={t("autoDetectFilters.title")}
                 description={t("autoDetectFilters.description")}
                 withLabel

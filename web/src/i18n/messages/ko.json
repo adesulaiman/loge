@@ -1881,6 +1881,10 @@
         "tierTooltip": "채팅 기록 보관은 Enterprise 플랜 기능입니다.",
         "title": "채팅 기록 보관"
       },
+      "searchLlm": {
+        "description": "기본 LLM으로 검색어를 확장하고 결과를 선택합니다. 끄면 LLM 호출 없이 검색합니다.",
+        "title": "API 및 MCP 검색에 LLM 사용"
+      },
       "searchMode": {
         "businessPlanTag": {
           "label": "Business 플랜"
