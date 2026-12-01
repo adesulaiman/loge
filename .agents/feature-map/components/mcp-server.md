@@ -39,6 +39,12 @@ looking things up in company data, and the client decides when to call the
 search tool and reads back ranked, cited-content results, the same
 retrieval quality as asking the same question in the Onyx chat UI.
 
+When `MCP_SERVER_ENABLED=true`, Settings > Accounts & Access shows a connect
+guide (`web/src/sections/settings/McpConnectGuide.tsx`). The guide gives the
+server URL (page origin plus `/mcp/`), per-client configuration, and a button
+that creates a `read:search` token. The Claude tab shows only when the OAuth
+provider is on. The user needs `create:user_api_keys`.
+
 The client can also list what sources are indexed, what Document Sets exist,
 and what Onyx agents (personas) are available, so it can narrow a search
 before running it.

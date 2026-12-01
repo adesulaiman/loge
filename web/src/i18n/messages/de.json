@@ -13922,6 +13922,30 @@
       },
       "title": "Gefahrenzone"
     },
+    "mcpConnect": {
+      "claude": {
+        "steps": "Öffnen Sie in Claude Settings, dann Connectors, dann Add custom connector. Geben Sie diese URL ein, klicken Sie auf Connect und melden Sie sich an. Ein Token ist nicht nötig."
+      },
+      "claudeCode": {
+        "steps": "Führen Sie diesen Befehl in einem Terminal aus. Ersetzen Sie '<'YOUR_TOKEN> durch Ihr Token."
+      },
+      "createToken": "MCP-Token erstellen",
+      "cursor": {
+        "steps": "Fügen Sie dies zu ~/.cursor/mcp.json hinzu. Ersetzen Sie '<'YOUR_TOKEN> durch Ihr Token."
+      },
+      "description": "Lassen Sie Cursor, Claude und andere KI-Tools die Wissensdatenbank von {appName} durchsuchen. Sie sehen nur Dokumente, auf die Sie zugreifen können.",
+      "other": {
+        "name": "Andere",
+        "steps": "Wählen Sie den Transport Streamable HTTP. Verwenden Sie diese URL und diesen Header."
+      },
+      "serverUrl": "Server-URL",
+      "test": "Zum Testen starten Sie Ihr Tool neu und lassen Sie es in {appName} nach einem Thema aus Ihren Dokumenten suchen.",
+      "title": "KI-Tools verbinden (MCP)",
+      "tokenHint": "Cursor, Claude Code und VS Code benötigen ein Zugriffstoken. Halten Sie es geheim.",
+      "vscode": {
+        "steps": "Fügen Sie dies zu .vscode/mcp.json hinzu. Ersetzen Sie '<'YOUR_TOKEN> durch Ihr Token. Committen Sie diese Datei nicht."
+      }
+    },
     "gateway": {
       "adminDisabled": {
         "description": "Ein Administrator hat das LLM Gateway für diesen Workspace deaktiviert. Wenden Sie sich an einen Administrator, um es wieder zu aktivieren.",

@@ -105,6 +105,7 @@ import { DOCS_BASE_URL } from "@/lib/constants";
 import { Collapsible } from "@opal/components";
 import type { ErrorResponseBody } from "@/lib/fetcher";
 import OAuthProviderConnections from "@/sections/oauth-provider/OAuthProviderConnections";
+import McpConnectGuide from "@/sections/settings/McpConnectGuide";
 
 interface PAT {
   id: number;
@@ -2032,7 +2033,11 @@ function AccountsAccessSettings() {
     errorHandlingFetcher,
     { fallbackData: [] }
   );
-  const { tier: currentTier, appName } = useSettings();
+  const {
+    tier: currentTier,
+    appName,
+    mcp_server_enabled: mcpServerEnabled,
+  } = useSettings();
   const scopeOptions = useMemo(
     () =>
       // Undefined tier (settings loading/failed) must not hide Community scopes.
@@ -2042,6 +2047,15 @@ function AccountsAccessSettings() {
     [allScopeOptions, currentTier]
   );
   const tokenCreation = usePATCreation({
+    onCreateSuccess: async () => {
+      await mutate();
+    },
+  });
+
+  const mcpTokenCreation = usePATCreation({
+    defaultName: "MCP",
+    defaultAccessMode: "limited",
+    defaultScopes: ["read:search"],
     onCreateSuccess: async () => {
       await mutate();
     },
@@ -2139,24 +2153,28 @@ function AccountsAccessSettings() {
 
   return (
     <>
-      {tokenCreation.showCreateModal && (
-        <PATModal
-          isCreating={tokenCreation.isCreating}
-          newTokenName={tokenCreation.newTokenName}
-          setNewTokenName={tokenCreation.setNewTokenName}
-          expirationDays={tokenCreation.expirationDays}
-          setExpirationDays={tokenCreation.setExpirationDays}
-          accessMode={tokenCreation.accessMode}
-          setAccessMode={tokenCreation.setAccessMode}
-          defaultAccessMode={tokenCreation.defaultAccessMode}
-          scopeOptions={scopeOptions}
-          scopesError={Boolean(scopeOptionsError)}
-          selectedScopes={tokenCreation.selectedScopes}
-          toggleScope={tokenCreation.toggleScope}
-          onClose={tokenCreation.closeTokenModal}
-          onCreate={tokenCreation.createPAT}
-          createdToken={tokenCreation.newlyCreatedToken}
-        />
+      {[tokenCreation, mcpTokenCreation].map(
+        (creation, index) =>
+          creation.showCreateModal && (
+            <PATModal
+              key={index}
+              isCreating={creation.isCreating}
+              newTokenName={creation.newTokenName}
+              setNewTokenName={creation.setNewTokenName}
+              expirationDays={creation.expirationDays}
+              setExpirationDays={creation.setExpirationDays}
+              accessMode={creation.accessMode}
+              setAccessMode={creation.setAccessMode}
+              defaultAccessMode={creation.defaultAccessMode}
+              scopeOptions={scopeOptions}
+              scopesError={Boolean(scopeOptionsError)}
+              selectedScopes={creation.selectedScopes}
+              toggleScope={creation.toggleScope}
+              onClose={creation.closeTokenModal}
+              onCreate={creation.createPAT}
+              createdToken={creation.newlyCreatedToken}
+            />
+          )
       )}
 
       {tokenToDelete && (
@@ -2478,6 +2496,9 @@ function AccountsAccessSettings() {
               </Card>
             )}
           </Section>
+        )}
+        {mcpServerEnabled && canCreateTokens && canCreatePAT && (
+          <McpConnectGuide onCreateToken={mcpTokenCreation.openTokenModal} />
         )}
         <OAuthProviderConnections />
       </Section>

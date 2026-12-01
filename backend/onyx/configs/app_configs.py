@@ -132,6 +132,9 @@ HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL = (
 # the license tier or unlock features.
 HIDE_UPGRADE_PLAN = os.environ.get("HIDE_UPGRADE_PLAN", "").lower() == "true"
 
+# Matches the MCP server container switch. Shows the MCP guide in user settings.
+MCP_SERVER_ENABLED = os.environ.get("MCP_SERVER_ENABLED", "").lower() == "true"
+
 #####
 # Web Configs
 #####

@@ -10,6 +10,7 @@ from onyx.configs.app_configs import (
     HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL,
     HIDE_UPGRADE_PLAN,
     MAX_ALLOWED_UPLOAD_SIZE_MB,
+    MCP_SERVER_ENABLED,
     ONYX_QUERY_HISTORY_TYPE,
     SHOW_EXTRA_CONNECTORS,
 )
@@ -91,6 +92,7 @@ def load_settings(raise_on_error: bool = False) -> Settings:
     settings.opensearch_indexing_enabled = True
     settings.hide_query_history_from_admin_panel = HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL
     settings.hide_upgrade_plan = HIDE_UPGRADE_PLAN
+    settings.mcp_server_enabled = MCP_SERVER_ENABLED
 
     # Resolve context-aware defaults for token threshold.
     # None = admin hasn't set a value yet → use context-aware default.

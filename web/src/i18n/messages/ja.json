@@ -13922,6 +13922,30 @@
       },
       "title": "危険な操作"
     },
+    "mcpConnect": {
+      "claude": {
+        "steps": "Claude で Settings、Connectors、Add custom connector の順に開きます。この URL を入力して Connect をクリックし、サインインします。トークンは不要です。"
+      },
+      "claudeCode": {
+        "steps": "ターミナルで次のコマンドを実行します。'<'YOUR_TOKEN> はご自身のトークンに置き換えてください。"
+      },
+      "createToken": "MCP トークンを作成",
+      "cursor": {
+        "steps": "次の内容を ~/.cursor/mcp.json に追加します。'<'YOUR_TOKEN> はご自身のトークンに置き換えてください。"
+      },
+      "description": "Cursor、Claude などの AI ツールが {appName} のナレッジベースを検索できるようにします。ツールが参照できるのは、あなたがアクセスできるドキュメントのみです。",
+      "other": {
+        "name": "その他",
+        "steps": "Streamable HTTP トランスポートを選択し、この URL とヘッダーを使用します。"
+      },
+      "serverUrl": "サーバー URL",
+      "test": "テストするには、ツールを再起動し、ドキュメント内のトピックを {appName} で検索するよう依頼してください。",
+      "title": "AI ツールを接続 (MCP)",
+      "tokenHint": "Cursor、Claude Code、VS Code にはアクセストークンが必要です。トークンは秘密にしてください。",
+      "vscode": {
+        "steps": "次の内容を .vscode/mcp.json に追加します。'<'YOUR_TOKEN> はご自身のトークンに置き換えてください。このファイルはコミットしないでください。"
+      }
+    },
     "gateway": {
       "adminDisabled": {
         "description": "管理者がこのワークスペースの LLM ゲートウェイをオフにしました。再度有効にするには管理者にお問い合わせください。",

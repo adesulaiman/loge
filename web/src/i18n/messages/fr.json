@@ -13922,6 +13922,30 @@
       },
       "title": "Zone de danger"
     },
+    "mcpConnect": {
+      "claude": {
+        "steps": "Dans Claude, ouvrez Settings, puis Connectors, puis Add custom connector. Saisissez cette URL, cliquez sur Connect et connectez-vous. Aucun jeton n'est nécessaire."
+      },
+      "claudeCode": {
+        "steps": "Exécutez cette commande dans un terminal. Remplacez '<'YOUR_TOKEN> par votre jeton."
+      },
+      "createToken": "Créer un jeton MCP",
+      "cursor": {
+        "steps": "Ajoutez ceci à ~/.cursor/mcp.json. Remplacez '<'YOUR_TOKEN> par votre jeton."
+      },
+      "description": "Permettez à Cursor, Claude et d'autres outils d'IA de rechercher dans la base de connaissances de {appName}. Ils ne voient que les documents auxquels vous avez accès.",
+      "other": {
+        "name": "Autre",
+        "steps": "Sélectionnez le transport Streamable HTTP. Utilisez cette URL et cet en-tête."
+      },
+      "serverUrl": "URL du serveur",
+      "test": "Pour tester, redémarrez votre outil et demandez-lui de rechercher dans {appName} un sujet présent dans vos documents.",
+      "title": "Connecter des outils d'IA (MCP)",
+      "tokenHint": "Cursor, Claude Code et VS Code ont besoin d'un jeton d'accès. Gardez-le secret.",
+      "vscode": {
+        "steps": "Ajoutez ceci à .vscode/mcp.json. Remplacez '<'YOUR_TOKEN> par votre jeton. Ne commitez pas ce fichier."
+      }
+    },
     "gateway": {
       "adminDisabled": {
         "description": "Un administrateur a désactivé LLM Gateway pour cet espace de travail. Contactez un administrateur pour le réactiver.",

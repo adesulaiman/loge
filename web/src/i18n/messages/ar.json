@@ -13922,6 +13922,30 @@
       },
       "title": "منطقة الخطر"
     },
+    "mcpConnect": {
+      "claude": {
+        "steps": "في Claude، افتح Settings ثم Connectors ثم Add custom connector. أدخل عنوان URL هذا، وانقر على Connect، ثم سجّل الدخول. لا حاجة إلى رمز."
+      },
+      "claudeCode": {
+        "steps": "شغّل هذا الأمر في الطرفية. استبدل '<'YOUR_TOKEN> برمزك."
+      },
+      "createToken": "إنشاء رمز MCP",
+      "cursor": {
+        "steps": "أضف هذا إلى ~/.cursor/mcp.json. استبدل '<'YOUR_TOKEN> برمزك."
+      },
+      "description": "اسمح لـ Cursor وClaude وأدوات الذكاء الاصطناعي الأخرى بالبحث في قاعدة معارف {appName}. لا ترى هذه الأدوات إلا المستندات التي يمكنك الوصول إليها.",
+      "other": {
+        "name": "أخرى",
+        "steps": "اختر النقل Streamable HTTP. استخدم عنوان URL هذا وهذا الترويس."
+      },
+      "serverUrl": "عنوان URL للخادم",
+      "test": "للاختبار، أعد تشغيل أداتك واطلب منها البحث في {appName} عن موضوع في مستنداتك.",
+      "title": "ربط أدوات الذكاء الاصطناعي (MCP)",
+      "tokenHint": "يحتاج Cursor وClaude Code وVS Code إلى رمز وصول. احتفظ به سرًا.",
+      "vscode": {
+        "steps": "أضف هذا إلى .vscode/mcp.json. استبدل '<'YOUR_TOKEN> برمزك. لا تضف هذا الملف إلى git."
+      }
+    },
     "gateway": {
       "adminDisabled": {
         "description": "أوقف المسؤول بوابة LLM لمساحة العمل هذه. تواصل مع المسؤول لإعادة تفعيلها.",

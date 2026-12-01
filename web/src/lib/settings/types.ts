@@ -48,6 +48,9 @@ export interface Settings {
   // Visibility-only: hides the "Upgrade Plan" sidebar item; licensing is unchanged.
   hide_upgrade_plan?: boolean;
 
+  // True when this deployment runs the MCP server.
+  mcp_server_enabled?: boolean;
+
   deep_research_enabled?: boolean;
   multi_model_chat_enabled?: boolean;
   search_ui_enabled?: boolean;

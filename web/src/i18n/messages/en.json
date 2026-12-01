@@ -13922,6 +13922,30 @@
       },
       "title": "Danger Zone"
     },
+    "mcpConnect": {
+      "claude": {
+        "steps": "In Claude, open Settings, then Connectors, then Add custom connector. Enter this URL, click Connect, and sign in. No token is necessary."
+      },
+      "claudeCode": {
+        "steps": "Run this command in a terminal. Replace '<'YOUR_TOKEN> with your token."
+      },
+      "createToken": "Create MCP Token",
+      "cursor": {
+        "steps": "Add this to ~/.cursor/mcp.json. Replace '<'YOUR_TOKEN> with your token."
+      },
+      "description": "Let Cursor, Claude, and other AI tools search the {appName} knowledge base. They see only documents that you can access.",
+      "other": {
+        "name": "Other",
+        "steps": "Select the Streamable HTTP transport. Use this URL and this header."
+      },
+      "serverUrl": "Server URL",
+      "test": "To test, restart your tool and ask it to search {appName} for a topic in your documents.",
+      "title": "Connect AI Tools (MCP)",
+      "tokenHint": "Cursor, Claude Code, and VS Code need an access token. Keep it secret.",
+      "vscode": {
+        "steps": "Add this to .vscode/mcp.json. Replace '<'YOUR_TOKEN> with your token. Do not commit this file."
+      }
+    },
     "gateway": {
       "adminDisabled": {
         "description": "An admin turned off the LLM gateway for this workspace. Contact an admin to turn it back on.",

@@ -13922,6 +13922,30 @@
       },
       "title": "危险区域"
     },
+    "mcpConnect": {
+      "claude": {
+        "steps": "在 Claude 中依次打开 Settings、Connectors、Add custom connector。输入此 URL，点击 Connect 并登录。无需令牌。"
+      },
+      "claudeCode": {
+        "steps": "在终端中运行以下命令，并将 '<'YOUR_TOKEN> 替换为您的令牌。"
+      },
+      "createToken": "创建 MCP 令牌",
+      "cursor": {
+        "steps": "将以下内容添加到 ~/.cursor/mcp.json，并将 '<'YOUR_TOKEN> 替换为您的令牌。"
+      },
+      "description": "让 Cursor、Claude 等 AI 工具搜索 {appName} 知识库。它们只能看到您有权访问的文档。",
+      "other": {
+        "name": "其他",
+        "steps": "选择 Streamable HTTP 传输方式，并使用此 URL 和请求头。"
+      },
+      "serverUrl": "服务器 URL",
+      "test": "测试方法：重启工具，让它在 {appName} 中搜索您文档里的某个主题。",
+      "title": "连接 AI 工具 (MCP)",
+      "tokenHint": "Cursor、Claude Code 和 VS Code 需要访问令牌。请妥善保密。",
+      "vscode": {
+        "steps": "将以下内容添加到 .vscode/mcp.json，并将 '<'YOUR_TOKEN> 替换为您的令牌。请勿提交此文件。"
+      }
+    },
     "gateway": {
       "adminDisabled": {
         "description": "管理员已为此工作区关闭 LLM 网关。请联系管理员重新开启。",
