@@ -10,7 +10,9 @@ DEPRECATED_API_KEY_PREFIX = "dn_"
 API_KEY_LENGTH = 192
 
 # PAT constants
-PAT_PREFIX = "onyx_pat_"
+PAT_PREFIX = "loge_pat_"
+# Tokens issued before the rename stay valid until they expire or are revoked.
+DEPRECATED_PAT_PREFIX = "onyx_pat_"
 PAT_LENGTH = 192
 
 # OAuth provider constants

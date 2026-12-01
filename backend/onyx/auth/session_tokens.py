@@ -21,7 +21,12 @@ from enum import Enum
 
 from pydantic import AwareDatetime, BaseModel, ValidationError
 
-from onyx.auth.constants import API_KEY_PREFIX, DEPRECATED_API_KEY_PREFIX, PAT_PREFIX
+from onyx.auth.constants import (
+    API_KEY_PREFIX,
+    DEPRECATED_API_KEY_PREFIX,
+    DEPRECATED_PAT_PREFIX,
+    PAT_PREFIX,
+)
 from onyx.error_handling.error_codes import OnyxErrorCode
 from onyx.error_handling.exceptions import OnyxError
 from onyx.utils.logger import setup_logger
@@ -135,7 +140,14 @@ def may_be_session_token(token: str) -> bool:
     Session tokens are bare ``token_urlsafe()`` strings: no prefix, no dots.
     Excludes API keys / PATs / JWTs so their expected misses never classify.
     """
-    if token.startswith((API_KEY_PREFIX, DEPRECATED_API_KEY_PREFIX, PAT_PREFIX)):
+    if token.startswith(
+        (
+            API_KEY_PREFIX,
+            DEPRECATED_API_KEY_PREFIX,
+            PAT_PREFIX,
+            DEPRECATED_PAT_PREFIX,
+        )
+    ):
         return False
     return "." not in token
 

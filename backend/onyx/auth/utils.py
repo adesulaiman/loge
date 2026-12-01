@@ -11,6 +11,7 @@ from onyx.auth.constants import (
     API_KEY_PREFIX,
     BEARER_PREFIX,
     DEPRECATED_API_KEY_PREFIX,
+    DEPRECATED_PAT_PREFIX,
     PAT_PREFIX,
     SCIM_TOKEN_PREFIX,
 )
@@ -26,7 +27,7 @@ def get_hashed_bearer_token_from_request(
 
     Args:
         request: The FastAPI request
-        valid_prefixes: List of valid token prefixes (e.g., ["on_", "onyx_pat_"])
+        valid_prefixes: List of valid token prefixes (e.g., ["on_", "loge_pat_"])
         hash_fn: Function to hash the token (e.g., hash_api_key or hash_pat)
         allow_non_bearer: If True, accept raw tokens without "Bearer " prefix
 
@@ -108,5 +109,11 @@ def extract_tenant_from_auth_header(request: Request) -> str | None:
     """
     return _extract_tenant_from_bearer_token(
         request,
-        [API_KEY_PREFIX, DEPRECATED_API_KEY_PREFIX, PAT_PREFIX, SCIM_TOKEN_PREFIX],
+        [
+            API_KEY_PREFIX,
+            DEPRECATED_API_KEY_PREFIX,
+            PAT_PREFIX,
+            DEPRECATED_PAT_PREFIX,
+            SCIM_TOKEN_PREFIX,
+        ],
     )

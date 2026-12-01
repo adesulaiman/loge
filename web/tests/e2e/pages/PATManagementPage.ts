@@ -9,7 +9,7 @@
 
 import { type Page, type Locator, expect } from "@playwright/test";
 
-const TOKEN_PREFIX = "onyx_pat_";
+const TOKEN_PREFIX = "loge_pat_";
 
 export class PATManagementPage {
   readonly page: Page;

@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from fastapi import Request
 
-from onyx.auth.constants import PAT_LENGTH, PAT_PREFIX
+from onyx.auth.constants import DEPRECATED_PAT_PREFIX, PAT_LENGTH, PAT_PREFIX
 from onyx.auth.utils import get_hashed_bearer_token_from_request
 from shared_configs.configs import MULTI_TENANT
 
@@ -28,9 +28,9 @@ def hash_pat(token: str) -> str:
 def build_displayable_pat(token: str) -> str:
     """Create masked display version: show prefix + first 4 random chars, mask middle, show last 4.
 
-    Example: onyx_pat_abc1****xyz9
+    Example: loge_pat_abc****wxyz
     """
-    # Show first 12 chars (onyx_pat_ + 4 random chars) and last 4 chars
+    # Show first 12 chars (9-char prefix + 3 random chars) and last 4 chars
     return f"{token[:12]}****{token[-4:]}"
 
 
@@ -41,7 +41,7 @@ def get_hashed_pat_from_request(request: Request) -> str | None:
     """
     return get_hashed_bearer_token_from_request(
         request,
-        valid_prefixes=[PAT_PREFIX],
+        valid_prefixes=[PAT_PREFIX, DEPRECATED_PAT_PREFIX],
         hash_fn=hash_pat,
         allow_non_bearer=False,  # PATs require Bearer prefix
     )

@@ -43,7 +43,7 @@ class TestEnsureSandboxPat:
     ) -> None:
         raw_token = ensure_sandbox_pat(db_session, sandbox, test_user)
 
-        assert raw_token.startswith("onyx_pat_")
+        assert raw_token.startswith("loge_pat_")
         assert sandbox.encrypted_pat is not None
         decrypted = sandbox.encrypted_pat.get_value(apply_mask=False)
         assert decrypted == raw_token
@@ -92,7 +92,7 @@ class TestEnsureSandboxPat:
         token_2 = ensure_sandbox_pat(db_session, sandbox, test_user)
 
         assert token_2 != token_1
-        assert token_2.startswith("onyx_pat_")
+        assert token_2.startswith("loge_pat_")
 
         new_hashed = hash_pat(token_2)
         new_pat = (
@@ -163,7 +163,7 @@ class TestEnsureSandboxPat:
         # pre-existing DB-only PAT.
         assert new_raw != bogus_raw
         assert new_raw != db_only_raw
-        assert new_raw.startswith("onyx_pat_")
+        assert new_raw.startswith("loge_pat_")
 
         # The previously-existing DB PAT was revoked.
         db_session.refresh(db_only_pat)
