@@ -117,6 +117,4 @@ export const DEFAULT_LOGO_SIZE_PX = 24;
 export const DEFAULT_CONTEXT_TOKENS = 120_000;
 export const MAX_CHUNKS_FED_TO_CHAT = 25;
 
-export const APP_SLOGAN = "PT Axon Integra Solution";
-
 export const DEFAULT_PAGE_SIZE = 10;

@@ -4,7 +4,7 @@ import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useAppPosition } from "@/lib/position/hooks";
 import { useSettings } from "@/lib/settings/hooks";
-import { APP_SLOGAN } from "@/lib/constants";
+import { useOwnerBrand } from "@/lib/app/owner";
 import useChatSessions from "@/hooks/useChatSessions";
 import { useCurrentSessionPersonaId } from "@/app/app/stores/useChatSessionStore";
 import { useActiveAgent, useAgents } from "@/lib/agents/hooks";
@@ -12,10 +12,11 @@ import { SEARCH_TOOL_ID, WEB_SEARCH_TOOL_ID } from "@/lib/tools/constants";
 
 export function useCustomFooterContent(): string {
   const settings = useSettings();
-  return (
-    settings.enterprise?.custom_lower_disclaimer_content ||
-    `Loge ${settings.version ?? "dev"} - ${APP_SLOGAN}`
-  );
+  const owner = useOwnerBrand();
+  const custom = settings.enterprise?.custom_lower_disclaimer_content;
+  if (custom) return custom;
+  const product = `${settings.appName} ${settings.version ?? "dev"}`;
+  return owner.visible && owner.name ? `${product} - ${owner.name}` : product;
 }
 
 export function useAppDocumentTitle(): void {
