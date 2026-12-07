@@ -273,6 +273,7 @@ class DocumentSource(str, Enum):
     GITBOOK = "gitbook"
     GITLAB = "gitlab"
     GOGS = "gogs"
+    REDMINE = "redmine"
     GURU = "guru"
     BOOKSTACK = "bookstack"
     OUTLINE = "outline"
@@ -796,6 +797,7 @@ DocumentSourceDescription: dict[DocumentSource, str] = {
     DocumentSource.GITBOOK: "Documentation and knowledge base pages",
     DocumentSource.GITLAB: "Merge requests, issues, and code",
     DocumentSource.GOGS: "Issues and code",
+    DocumentSource.REDMINE: "Issues, comments and wiki pages",
     DocumentSource.BITBUCKET: "Pull requests, issues, and code",
     DocumentSource.GURU: "Knowledge cards and collections",
     DocumentSource.BOOKSTACK: "Documentation and knowledge base pages",

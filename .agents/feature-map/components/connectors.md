@@ -680,6 +680,14 @@ lack of a key, ask instead. The shared helper
   Copying a default from the wrong kind of connector silently changes behavior
   for existing users.
 
+- **The Redmine connector (`connectors/redmine/`) indexes issues and wiki pages.**
+  It calls the REST API with the `X-Redmine-API-Key` header. The admin must turn
+  the REST API on in Redmine. Issue lists are paged with `limit` and `offset`
+  and filtered with `status_id` and `updated_on`, so a poll fetches only changed
+  issues. Issue comments (journals) need one extra request per issue, and
+  `include_comments` turns them off. Wiki pages are listed per project with
+  the wiki index endpoint. A blank `project` means every visible project. Credentials
+  are `redmine_url` and `redmine_api_key`. Document ids are issue and wiki URLs.
 - **The Gogs connector (`connectors/gogs/`) indexes repository files and issues
   only.** Gogs has no pull request API, so there is no PR option. It calls the
   REST API v1 with `Authorization: token <gogs_access_token>` and lists files

@@ -4,6 +4,7 @@ import type {
   GithubConfig,
   GitlabConfig,
   GogsConfig,
+  RedmineConfig,
   JiraConfig,
   SlackConfig,
   ZulipConfig,
@@ -61,6 +62,12 @@ export const ConnectorTitle = ({
     additionalMetadata.set(
       t("repo"),
       `${typedConnector.connector_specific_config.repo_owner}/${typedConnector.connector_specific_config.repo_name}`
+    );
+  } else if (connector.source === "redmine") {
+    const typedConnector = connector as Connector<RedmineConfig>;
+    additionalMetadata.set(
+      t("project"),
+      typedConnector.connector_specific_config.project || "*"
     );
   } else if (connector.source === "confluence") {
     const typedConnector = connector as Connector<ConfluenceConfig>;

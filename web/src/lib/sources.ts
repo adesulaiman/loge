@@ -32,6 +32,7 @@ import {
   SvgGitHub,
   SvgGitLab,
   SvgGogs,
+  SvgRedmine,
   SvgGmail,
   SvgGong,
   SvgGoogleDrive,
@@ -431,6 +432,12 @@ export const SOURCE_METADATA_MAP: SourceMap = {
     displayName: "Gogs",
     category: SourceCategory.CodeRepository,
     docs: `${DOCS_ADMINS_PATH}/connectors/official/gogs`,
+  },
+  redmine: {
+    icon: SvgRedmine,
+    displayName: "Redmine",
+    category: SourceCategory.TicketingAndTaskManagement,
+    docs: `${DOCS_ADMINS_PATH}/connectors/official/redmine`,
   },
   bitbucket: {
     icon: SvgBitbucket,

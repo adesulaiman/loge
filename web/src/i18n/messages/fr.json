@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "Rechercher dans Slack à la requête"
+        },
+        "redmine": {
+          "description": "Tickets et wiki"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "ID de page",
         "realm": "Realm",
         "repo": "Dépôt",
-        "wikiUrl": "URL du wiki"
+        "wikiUrl": "URL du wiki",
+        "project": "Projet"
       }
     },
     "connectorsList": {

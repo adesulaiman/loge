@@ -195,6 +195,13 @@ export const CREDENTIAL_SPECS = {
       gitlab_access_token: secret("apiToken"),
     },
   }),
+  redmine: defineCredentialSpec({
+    brandName: "Redmine",
+    fields: {
+      redmine_url: url("url"),
+      redmine_api_key: secret("apiToken"),
+    },
+  }),
   gogs: defineCredentialSpec({
     brandName: "Gogs",
     fields: {

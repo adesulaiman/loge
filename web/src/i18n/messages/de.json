@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "Slack zur Abfragezeit durchsuchen"
+        },
+        "redmine": {
+          "description": "Tickets & Wiki"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "Seiten-ID",
         "realm": "Realm",
         "repo": "Repository",
-        "wikiUrl": "Wiki-URL"
+        "wikiUrl": "Wiki-URL",
+        "project": "Projekt"
       }
     },
     "connectorsList": {

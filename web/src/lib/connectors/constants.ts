@@ -31,6 +31,7 @@ export const SOURCE_DESCRIPTION_KEYS = {
   [ValidSources.GitHub]: "sources.github.description",
   [ValidSources.GitLab]: "sources.gitlab.description",
   [ValidSources.Gogs]: "sources.gogs.description",
+  [ValidSources.Redmine]: "sources.redmine.description",
   [ValidSources.Slack]: "sources.slack.description",
   [ValidSources.GoogleDrive]: "sources.googleDrive.description",
   [ValidSources.Gmail]: "sources.gmail.description",

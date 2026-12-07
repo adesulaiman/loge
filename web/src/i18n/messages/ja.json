@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "クエリ時に Slack を検索"
+        },
+        "redmine": {
+          "description": "チケットと Wiki"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "ページID",
         "realm": "レルム",
         "repo": "リポジトリ",
-        "wikiUrl": "Wiki URL"
+        "wikiUrl": "Wiki URL",
+        "project": "プロジェクト"
       }
     },
     "connectorsList": {

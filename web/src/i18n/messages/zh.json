@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "查询时搜索 Slack"
+        },
+        "redmine": {
+          "description": "问题与 Wiki"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "页面 ID",
         "realm": "领域",
         "repo": "仓库",
-        "wikiUrl": "Wiki URL"
+        "wikiUrl": "Wiki URL",
+        "project": "项目"
       }
     },
     "connectorsList": {

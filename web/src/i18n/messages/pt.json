@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "Pesquisar no Slack na consulta"
+        },
+        "redmine": {
+          "description": "Tarefas e wiki"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "ID da página",
         "realm": "Realm",
         "repo": "Repositório",
-        "wikiUrl": "URL do wiki"
+        "wikiUrl": "URL do wiki",
+        "project": "Projeto"
       }
     },
     "connectorsList": {

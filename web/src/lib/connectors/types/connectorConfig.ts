@@ -33,6 +33,14 @@ export interface GitlabConfig {
   branch?: string;
 }
 
+export interface RedmineConfig {
+  project?: string;
+  status_filter?: "all" | "open" | "closed";
+  include_issues?: boolean;
+  include_wiki?: boolean;
+  include_comments?: boolean;
+}
+
 export interface GogsConfig {
   repo_owner: string;
   repo_name: string;

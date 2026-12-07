@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "البحث في Slack عند الاستعلام"
+        },
+        "redmine": {
+          "description": "المشكلات وويكي"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "معرّف الصفحة",
         "realm": "النطاق",
         "repo": "المستودع",
-        "wikiUrl": "عنوان URL للويكي"
+        "wikiUrl": "عنوان URL للويكي",
+        "project": "المشروع"
       }
     },
     "connectorsList": {

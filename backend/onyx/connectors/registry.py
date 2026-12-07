@@ -48,6 +48,7 @@ from onyx.connectors.onedrive.config import OneDriveConnectorConfig
 from onyx.connectors.outline.config import OutlineConnectorConfig
 from onyx.connectors.outlook.config import OutlookConnectorConfig
 from onyx.connectors.productboard.config import ProductboardConnectorConfig
+from onyx.connectors.redmine.config import RedmineConnectorConfig
 from onyx.connectors.salesforce.config import SalesforceConnectorConfig
 from onyx.connectors.sharepoint.config import SharepointConnectorConfig
 from onyx.connectors.slab.config import SlabConnectorConfig
@@ -104,6 +105,11 @@ CONNECTOR_CLASS_MAP = {
         module_path="onyx.connectors.gogs.connector",
         class_name="GogsConnector",
         config_class=GogsConnectorConfig,
+    ),
+    DocumentSource.REDMINE: ConnectorMapping(
+        module_path="onyx.connectors.redmine.connector",
+        class_name="RedmineConnector",
+        config_class=RedmineConnectorConfig,
     ),
     DocumentSource.GITBOOK: ConnectorMapping(
         module_path="onyx.connectors.gitbook.connector",

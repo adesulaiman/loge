@@ -1040,6 +1040,9 @@
         },
         "federatedSlack": {
           "description": "질의 시 Slack 검색"
+        },
+        "redmine": {
+          "description": "이슈 및 위키"
         }
       }
     },
@@ -2603,7 +2606,8 @@
         "pageId": "페이지 ID",
         "realm": "렐름",
         "repo": "리포지토리",
-        "wikiUrl": "위키 URL"
+        "wikiUrl": "위키 URL",
+        "project": "프로젝트"
       }
     },
     "connectorsList": {

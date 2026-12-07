@@ -511,6 +511,61 @@ export const connectorConfigs: Record<
       },
     ],
   },
+  redmine: {
+    description: "Configure Redmine connector",
+    subtext:
+      "Enable the REST API in Redmine (Administration > Settings > API) and use the API key of a user who can see the projects.",
+    values: [
+      {
+        type: "text",
+        query: "Enter the project identifier:",
+        label: "Project",
+        name: "project",
+        optional: true,
+        description:
+          "The project identifier or numeric id. Leave blank to index every project the API key can see.",
+      },
+      {
+        type: "checkbox",
+        query: "Include issues?",
+        label: "Include issues",
+        name: "include_issues",
+        description: "Index issues with their description.",
+        default: true,
+      },
+      {
+        type: "checkbox",
+        query: "Include wiki pages?",
+        label: "Include wiki pages",
+        name: "include_wiki",
+        description: "Index the wiki pages of the selected project(s).",
+        default: false,
+      },
+    ],
+    advanced_values: [
+      {
+        type: "select",
+        query: "Which issues should become knowledge?",
+        label: "Issue status",
+        name: "status_filter",
+        options: [
+          { name: "All issues", value: "all" },
+          { name: "Open issues only", value: "open" },
+          { name: "Closed issues only", value: "closed" },
+        ],
+        default: "all",
+      },
+      {
+        type: "checkbox",
+        query: "Include issue comments?",
+        label: "Include comments",
+        name: "include_comments",
+        description:
+          "Add the comments of each issue to its document. This needs one extra request per issue.",
+        default: true,
+      },
+    ],
+  },
   gogs: {
     description: "Configure Gogs connector",
     values: [
