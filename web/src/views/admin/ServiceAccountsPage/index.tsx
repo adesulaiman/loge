@@ -60,7 +60,7 @@ const route = ADMIN_ROUTES.API_KEYS;
 
 export default function ServiceAccountsPage() {
   const t = useTranslations("admin.serviceAccounts");
-  const { appName } = useSettings();
+  const { appName, hide_upgrade_plan: hideUpgradePlan } = useSettings();
   const adminRouteTitle = useAdminRouteTitle();
   const {
     data: apiKeys,
@@ -297,7 +297,7 @@ export default function ServiceAccountsPage() {
       />
 
       <SettingsLayouts.Body>
-        {isTrialing && (
+        {isTrialing && !hideUpgradePlan && (
           <MessageCard
             variant="warning"
             title={t("trialNotice.title")}

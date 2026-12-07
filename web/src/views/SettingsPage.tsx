@@ -2037,6 +2037,7 @@ function AccountsAccessSettings() {
     tier: currentTier,
     appName,
     mcp_server_enabled: mcpServerEnabled,
+    hide_upgrade_plan: hideUpgradePlan,
   } = useSettings();
   const scopeOptions = useMemo(
     () =>
@@ -2481,7 +2482,7 @@ function AccountsAccessSettings() {
                   </Section>
                 </Section>
               </Card>
-            ) : (
+            ) : hideUpgradePlan ? null : (
               <Card border="solid" rounding={4}>
                 <Section alignItems="start" height="fit">
                   <Section flexDirection="row" justifyContent="between">

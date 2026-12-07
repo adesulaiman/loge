@@ -128,9 +128,10 @@ HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL = (
     os.environ.get("HIDE_QUERY_HISTORY_FROM_ADMIN_PANEL", "").lower() == "true"
 )
 
-# Visibility-only: hides the "Upgrade Plan" admin sidebar item. Does not change
-# the license tier or unlock features.
-HIDE_UPGRADE_PLAN = os.environ.get("HIDE_UPGRADE_PLAN", "").lower() == "true"
+# Visibility-only: hides the upgrade prompts (the "Upgrade Plan" admin sidebar
+# item and the upgrade buttons in settings). On by default. Set it to false to
+# show them. Does not change the license tier or unlock features.
+HIDE_UPGRADE_PLAN = os.environ.get("HIDE_UPGRADE_PLAN", "true").lower() != "false"
 
 # Matches the MCP server container switch. Shows the MCP guide in user settings.
 MCP_SERVER_ENABLED = os.environ.get("MCP_SERVER_ENABLED", "").lower() == "true"
