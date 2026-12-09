@@ -48,6 +48,8 @@ export interface GogsConfig {
   include_code_files?: boolean;
   branch_mode?: "single" | "all";
   branch?: string;
+  include_paths?: string;
+  exclude_paths?: string;
 }
 
 export interface LumAppsConfig {

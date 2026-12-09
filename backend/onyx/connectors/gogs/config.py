@@ -34,8 +34,14 @@ class GogsConnectorConfig(ConnectorConfig):
         Literal["single", "all"], FieldPolicy(FieldClass.IDENTITY)
     ] = BRANCH_MODE_SINGLE
     branch: Annotated[str | None, FieldPolicy(FieldClass.IDENTITY)] = None
+    include_paths: Annotated[
+        str | None, FieldPolicy(FieldClass.SCOPE, scope=ScopeOpaque())
+    ] = None
+    exclude_paths: Annotated[
+        str | None, FieldPolicy(FieldClass.SCOPE, scope=ScopeOpaque())
+    ] = None
 
-    @field_validator("branch", mode="before")
+    @field_validator("branch", "include_paths", "exclude_paths", mode="before")
     @classmethod
     def _strip_blank_to_none(cls, value: Any) -> Any:
         if not isinstance(value, str):

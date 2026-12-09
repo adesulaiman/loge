@@ -619,6 +619,24 @@ export const connectorConfigs: Record<
           (values.branch_mode ?? "single") !== "all",
       },
       {
+        type: "text",
+        query: "Enter the folders to index:",
+        label: "Only these folders",
+        name: "include_paths",
+        optional: true,
+        description:
+          "Comma-separated folder paths, e.g. docs, scripts/public. Leave blank to index the whole repository.",
+      },
+      {
+        type: "text",
+        query: "Enter the folders to skip:",
+        label: "Skip these folders",
+        name: "exclude_paths",
+        optional: true,
+        description:
+          "Comma-separated folder paths to leave out, e.g. scripts/secure. Skipping wins over the folders above. After changing this, trigger a re-index.",
+      },
+      {
         type: "checkbox",
         query: "Include issues?",
         label: "Include Issues",

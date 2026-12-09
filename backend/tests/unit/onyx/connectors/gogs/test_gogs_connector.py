@@ -246,3 +246,70 @@ def test_all_branches_mode_lists_every_branch() -> None:
     ids = sorted(d.id for d in _docs(connector))
     assert len(ids) == 4
     assert _slim_ids(connector) == ids
+
+
+_TREE = {
+    "tree": [
+        {"path": "README.md", "type": "blob", "size": 5},
+        {"path": "scripts/public/a.sh", "type": "blob", "size": 5},
+        {"path": "scripts/secure/b.sh", "type": "blob", "size": 5},
+        {"path": "scripts/secure-notes.md", "type": "blob", "size": 5},
+    ]
+}
+
+
+def _path_routes() -> dict[str, requests.Response]:
+    routes = {
+        API: _response({"default_branch": "main"}),
+        f"{API}/git/trees/main": _response(_TREE),
+    }
+    for entry in _TREE["tree"]:
+        routes[f"{API}/raw/main/{entry['path']}"] = _response(None, content=b"x")
+    return routes
+
+
+def test_exclude_paths_skips_folder_not_name_prefix() -> None:
+    docs = _docs(_connector(_path_routes(), exclude_paths="scripts/secure/"))
+    assert sorted(d.semantic_identifier for d in docs) == [
+        "README.md",
+        "scripts/public/a.sh",
+        "scripts/secure-notes.md",
+    ]
+
+
+def test_include_paths_limits_to_listed_folders() -> None:
+    docs = _docs(_connector(_path_routes(), include_paths="scripts/secure, README.md"))
+    assert sorted(d.semantic_identifier for d in docs) == [
+        "README.md",
+        "scripts/secure/b.sh",
+    ]
+
+
+def test_exclude_wins_over_include() -> None:
+    docs = _docs(
+        _connector(
+            _path_routes(), include_paths="scripts", exclude_paths="scripts/secure"
+        )
+    )
+    assert sorted(d.semantic_identifier for d in docs) == [
+        "scripts/public/a.sh",
+        "scripts/secure-notes.md",
+    ]
+
+
+def test_contents_walk_skips_excluded_directories() -> None:
+    routes = {
+        API: _response({"default_branch": "main"}),
+        f"{API}/contents/": _response(
+            [
+                {"type": "dir", "path": "secure"},
+                {"type": "dir", "path": "open"},
+            ]
+        ),
+        f"{API}/contents/open": _response(
+            [{"type": "file", "path": "open/a.md", "size": 1}]
+        ),
+        f"{API}/raw/main/open/a.md": _response(None, content=b"x"),
+    }
+    docs = _docs(_connector(routes, exclude_paths="secure"))
+    assert [d.semantic_identifier for d in docs] == ["open/a.md"]

@@ -700,3 +700,6 @@ lack of a key, ask instead. The shared helper
   `all`, so the connector queries `open` and `closed` separately. Credentials
   are `gogs_url` and `gogs_access_token`. File documents reuse
   `cross_connector_utils/git_indexable_files.py`, as GitHub and GitLab do.
+  `include_paths` and `exclude_paths` (comma-separated folder prefixes) limit the
+  files. A prefix matches whole path segments, and exclusion wins. Two connectors
+  on one repository can therefore hold different folders for different groups.
