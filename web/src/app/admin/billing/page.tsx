@@ -23,6 +23,7 @@ import {
 import { NEXT_PUBLIC_CLOUD_ENABLED } from "@/lib/constants";
 import { SWR_KEYS } from "@/lib/swr-keys";
 import { useUser } from "@/providers/UserProvider";
+import { useSettings } from "@/lib/settings/hooks";
 import { LinkButton, MessageCard } from "@opal/components";
 
 import PlansView from "./PlansView";
@@ -95,7 +96,7 @@ function FooterLinks({
 // BillingPage
 // ----------------------------------------------------------------------------
 
-export default function BillingPage() {
+function BillingContent() {
   const t = useTranslations("admin.billing");
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -559,4 +560,17 @@ export default function BillingPage() {
       </SettingsLayouts.Body>
     </SettingsLayouts.Root>
   );
+}
+
+export default function BillingPage() {
+  const router = useRouter();
+  const { hide_upgrade_plan: hideUpgradePlan } = useSettings();
+
+  // Upgrade prompts are hidden, so the plans page is not reachable by URL either.
+  useEffect(() => {
+    if (hideUpgradePlan) router.replace("/admin/language-models");
+  }, [hideUpgradePlan, router]);
+
+  if (hideUpgradePlan) return null;
+  return <BillingContent />;
 }

@@ -109,7 +109,10 @@ export default function AdminSidebar() {
   const { query, setQuery, filtered } = useFilter(allItems, itemExtractor);
 
   const enabled = filtered.filter((item) => !item.disabled);
-  const disabled = filtered.filter((item) => item.disabled);
+  // Locked (plan-gated) entries are upsell only, so hide them with the other upgrade prompts.
+  const disabled = flags.hideUpgradePlan
+    ? []
+    : filtered.filter((item) => item.disabled);
   const enabledGroups = groupBySection(enabled);
   const disabledGroups = groupBySection(disabled);
 
