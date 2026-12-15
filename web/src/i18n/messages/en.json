@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "Issues & wiki"
+        },
+        "svn": {
+          "description": "Files & revision history"
         }
       }
     },

@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "チケットと Wiki"
+        },
+        "svn": {
+          "description": "ファイルとリビジョン履歴"
         }
       }
     },

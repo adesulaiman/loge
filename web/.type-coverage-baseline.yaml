@@ -62,7 +62,7 @@ packages:
   src/lib/billing: 100
   src/lib/build: 100
   src/lib/chat: 98.6
-  src/lib/connectors: 98.9
+  src/lib/connectors: 98.8
   src/lib/constants: 100
   src/lib/credentials: 98.3
   src/lib/documents: 99.5

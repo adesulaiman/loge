@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "Tarefas e wiki"
+        },
+        "svn": {
+          "description": "Arquivos e histórico de revisões"
         }
       }
     },

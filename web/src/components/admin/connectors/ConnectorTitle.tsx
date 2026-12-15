@@ -5,6 +5,7 @@ import type {
   GitlabConfig,
   GogsConfig,
   RedmineConfig,
+  SvnConfig,
   JiraConfig,
   SlackConfig,
   ZulipConfig,
@@ -62,6 +63,12 @@ export const ConnectorTitle = ({
     additionalMetadata.set(
       t("repo"),
       `${typedConnector.connector_specific_config.repo_owner}/${typedConnector.connector_specific_config.repo_name}`
+    );
+  } else if (connector.source === "svn") {
+    const typedConnector = connector as Connector<SvnConfig>;
+    additionalMetadata.set(
+      t("repo"),
+      typedConnector.connector_specific_config.repo_url
     );
   } else if (connector.source === "redmine") {
     const typedConnector = connector as Connector<RedmineConfig>;

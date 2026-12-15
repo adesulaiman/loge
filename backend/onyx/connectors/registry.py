@@ -53,6 +53,7 @@ from onyx.connectors.salesforce.config import SalesforceConnectorConfig
 from onyx.connectors.sharepoint.config import SharepointConnectorConfig
 from onyx.connectors.slab.config import SlabConnectorConfig
 from onyx.connectors.slack.config import SlackConnectorConfig
+from onyx.connectors.svn.config import SvnConnectorConfig
 from onyx.connectors.teams.config import TeamsConnectorConfig
 from onyx.connectors.testrail.config import TestRailConnectorConfig
 from onyx.connectors.web.config import WebConnectorConfig
@@ -110,6 +111,11 @@ CONNECTOR_CLASS_MAP = {
         module_path="onyx.connectors.redmine.connector",
         class_name="RedmineConnector",
         config_class=RedmineConnectorConfig,
+    ),
+    DocumentSource.SVN: ConnectorMapping(
+        module_path="onyx.connectors.svn.connector",
+        class_name="SvnConnector",
+        config_class=SvnConnectorConfig,
     ),
     DocumentSource.GITBOOK: ConnectorMapping(
         module_path="onyx.connectors.gitbook.connector",

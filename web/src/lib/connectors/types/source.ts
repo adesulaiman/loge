@@ -12,6 +12,7 @@ export enum ValidSources {
   GitLab = "gitlab",
   Gogs = "gogs",
   Redmine = "redmine",
+  Svn = "svn",
   Slack = "slack",
   GoogleDrive = "google_drive",
   Gmail = "gmail",

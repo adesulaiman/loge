@@ -10,6 +10,8 @@ from onyx.connectors.cross_connector_utils.git_indexable_files import (
 from onyx.connectors.field_policy import (
     FieldClass,
     FieldPolicy,
+    ScopeExclude,
+    ScopeInclude,
     ScopeOpaque,
     ScopeToggle,
 )
@@ -35,10 +37,11 @@ class GogsConnectorConfig(ConnectorConfig):
     ] = BRANCH_MODE_SINGLE
     branch: Annotated[str | None, FieldPolicy(FieldClass.IDENTITY)] = None
     include_paths: Annotated[
-        str | None, FieldPolicy(FieldClass.SCOPE, scope=ScopeOpaque())
+        str | None,
+        FieldPolicy(FieldClass.SCOPE, scope=ScopeInclude(empty_means_all=True)),
     ] = None
     exclude_paths: Annotated[
-        str | None, FieldPolicy(FieldClass.SCOPE, scope=ScopeOpaque())
+        str | None, FieldPolicy(FieldClass.SCOPE, scope=ScopeExclude())
     ] = None
 
     @field_validator("branch", "include_paths", "exclude_paths", mode="before")

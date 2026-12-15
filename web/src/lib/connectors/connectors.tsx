@@ -566,6 +566,94 @@ export const connectorConfigs: Record<
       },
     ],
   },
+  svn: {
+    description: "Configure Subversion (SVN) connector",
+    subtext:
+      "Index the files at the latest revision of one repository folder, and optionally the revision history. Use the URL of the folder, for example https://svn.example.com/svn/repo/trunk.",
+    values: [
+      {
+        type: "text",
+        query: "Enter the repository folder URL:",
+        label: "Repository URL",
+        name: "repo_url",
+        optional: false,
+        description:
+          "http(s):// uses the built-in WebDAV client. svn:// and svn+ssh:// need the svn command on the server.",
+      },
+      {
+        type: "checkbox",
+        query: "Include files?",
+        label: "Include latest files",
+        name: "include_code_files",
+        description:
+          "Index the text files of the latest revision. Binary and very large files are skipped.",
+        default: true,
+      },
+      {
+        type: "checkbox",
+        query: "Include revision history?",
+        label: "Include revision history",
+        name: "include_history",
+        description:
+          "Also index one document per revision: author, date, message and changed paths. File contents of older revisions are not indexed.",
+        default: false,
+      },
+    ],
+    advanced_values: [
+      {
+        type: "number",
+        query: "How many revisions of history?",
+        label: "Maximum revisions",
+        name: "history_max_revisions",
+        optional: true,
+        description:
+          "The newest revisions to index when history is on. Use 0 for every revision.",
+        default: 5000,
+        visibleCondition: (values, _credential) => !!values.include_history,
+      },
+      {
+        type: "text",
+        query: "Enter the folders to index:",
+        label: "Only these folders",
+        name: "include_paths",
+        optional: true,
+        description:
+          "Comma-separated folders inside the URL above, for example docs, scripts/public. Leave blank to index everything.",
+      },
+      {
+        type: "text",
+        query: "Enter the folders to skip:",
+        label: "Skip these folders",
+        name: "exclude_paths",
+        optional: true,
+        description:
+          "Comma-separated folders to leave out, for example scripts/secure. Skipping wins. History shows only the paths that are indexed. After changing this, trigger a re-index.",
+      },
+      {
+        type: "select",
+        query: "How should Loge talk to Subversion?",
+        label: "Access method",
+        name: "access_method",
+        options: [
+          { name: "Automatic (recommended)", value: "auto" },
+          { name: "Built-in WebDAV (http/https)", value: "webdav" },
+          { name: "svn command", value: "cli" },
+        ],
+        default: "auto",
+        description:
+          "Automatic uses WebDAV for http(s) URLs and the svn command for other URLs.",
+      },
+      {
+        type: "checkbox",
+        query: "Verify the TLS certificate?",
+        label: "Verify TLS certificate",
+        name: "verify_ssl",
+        description:
+          "Turn off only for a server with a self-signed certificate that you trust.",
+        default: true,
+      },
+    ],
+  },
   gogs: {
     description: "Configure Gogs connector",
     values: [

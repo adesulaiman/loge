@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "이슈 및 위키"
+        },
+        "svn": {
+          "description": "파일 및 리비전 기록"
         }
       }
     },

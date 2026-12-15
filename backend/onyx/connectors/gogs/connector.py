@@ -4,12 +4,11 @@ Gogs has no pull request API, so pull requests are not indexed.
 """
 
 import itertools
-import re
 import time
 from collections import deque
 from collections.abc import Iterable, Iterator
 from datetime import datetime, timezone
-from typing import Any, TypeVar
+from typing import Any, Literal, TypeVar
 from urllib.parse import quote
 
 import requests
@@ -24,6 +23,7 @@ from onyx.connectors.cross_connector_utils.git_indexable_files import (
     is_indexable_path,
 )
 from onyx.connectors.cross_connector_utils.miscellaneous_utils import time_str_to_utc
+from onyx.connectors.cross_connector_utils.path_filters import PathFilter
 from onyx.connectors.exceptions import (
     ConnectorValidationError,
     CredentialExpiredError,
@@ -102,18 +102,6 @@ def _batch(items: Iterable[T], batch_size: int) -> Iterator[list[T]]:
         yield chunk
 
 
-def _parse_prefixes(value: str | list[str] | None) -> list[str]:
-    """Normalize comma or newline separated folder prefixes."""
-    if not value:
-        return []
-    parts = re.split(r"[,\n]", value) if isinstance(value, str) else value
-    return [p.strip().strip("/") for p in parts if p and p.strip().strip("/")]
-
-
-def _under(path: str, prefix: str) -> bool:
-    return path == prefix or path.startswith(prefix + "/")
-
-
 def _author(user: dict[str, Any] | None) -> BasicExpertInfo | None:
     if not user:
         return None
@@ -142,7 +130,7 @@ class GogsConnector(
         state_filter: str = "all",
         include_issues: bool = False,
         include_code_files: bool = True,
-        branch_mode: str = BRANCH_MODE_SINGLE,
+        branch_mode: Literal["single", "all"] = BRANCH_MODE_SINGLE,
         branch: str | None = None,
         include_paths: str | None = None,
         exclude_paths: str | None = None,
@@ -158,8 +146,7 @@ class GogsConnector(
             BRANCH_MODE_ALL if mode == BRANCH_MODE_ALL else BRANCH_MODE_SINGLE
         )
         self.branch = (branch or "").strip() or None
-        self.include_paths = _parse_prefixes(include_paths)
-        self.exclude_paths = _parse_prefixes(exclude_paths)
+        self.path_filter = PathFilter(include_paths, exclude_paths)
         self.base_url: str | None = None
         self._session: requests.Session | None = None
 
@@ -294,7 +281,7 @@ class GogsConnector(
                 continue
             for entry in listing:
                 if entry.get("type") == "dir":
-                    if self._directory_needed(entry["path"]):
+                    if self.path_filter.needs_directory(entry["path"]):
                         queue.append(entry["path"])
                 elif entry.get("type") == "file":
                     result.files.append(
@@ -306,26 +293,11 @@ class GogsConnector(
         assert self.base_url is not None
         return f"{self.base_url}/{self.repo_owner}/{self.repo_name}/src/{branch}/{path}"
 
-    def _path_selected(self, path: str) -> bool:
-        if any(_under(path, p) for p in self.exclude_paths):
-            return False
-        return not self.include_paths or any(
-            _under(path, p) for p in self.include_paths
-        )
-
-    def _directory_needed(self, directory: str) -> bool:
-        """False when nothing below `directory` can be selected."""
-        if any(_under(directory, p) for p in self.exclude_paths):
-            return False
-        return not self.include_paths or any(
-            _under(directory, p) or _under(p, directory) for p in self.include_paths
-        )
-
     def _indexable_paths(self, listing: _FileListing) -> list[str]:
         return [
             f["path"]
             for f in listing.files
-            if self._path_selected(f["path"])
+            if self.path_filter.selects(f["path"])
             and is_indexable_path(
                 f["path"], f["size"] if isinstance(f["size"], int) else None
             )

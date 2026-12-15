@@ -41,6 +41,17 @@ export interface RedmineConfig {
   include_comments?: boolean;
 }
 
+export interface SvnConfig {
+  repo_url: string;
+  access_method?: "auto" | "webdav" | "cli";
+  verify_ssl?: boolean;
+  include_code_files?: boolean;
+  include_history?: boolean;
+  history_max_revisions?: number;
+  include_paths?: string;
+  exclude_paths?: string;
+}
+
 export interface GogsConfig {
   repo_owner: string;
   repo_name: string;

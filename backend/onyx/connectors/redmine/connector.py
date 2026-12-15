@@ -8,7 +8,7 @@ import itertools
 import time
 from collections.abc import Iterable, Iterator
 from datetime import datetime, timezone
-from typing import Any, TypeVar
+from typing import Any, Literal, TypeVar
 from urllib.parse import quote
 
 import requests
@@ -95,7 +95,7 @@ class RedmineConnector(LoadConnector, PollConnector, SlimConnector):
         self,
         project: str | None = None,
         batch_size: int = INDEX_BATCH_SIZE,
-        status_filter: str = "all",
+        status_filter: Literal["all", "open", "closed"] = "all",
         include_issues: bool = True,
         include_wiki: bool = False,
         include_comments: bool = True,

@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "Incidencias y wiki"
+        },
+        "svn": {
+          "description": "Archivos e historial de revisiones"
         }
       }
     },

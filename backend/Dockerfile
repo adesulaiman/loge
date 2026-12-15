@@ -61,6 +61,7 @@ FROM ${BASE_IMAGE_REGISTRY}/library/python:3.13-slim@sha256:bf44cdfcb76cd3b41e87
 # builds and scans it on its own before the full build.
 # ca-certificates for HTTPS
 # libxmlsec1-openssl is the runtime counterpart to the build-time libxmlsec1-dev
+# subversion provides the `svn` command for svn:// and svn+ssh:// repositories
 # Interactive debugging tools (curl, vim, nano, psql, ps) are deliberately absent to keep the
 # shipped image minimal; they live in the dev stage below, published with a -dev tag suffix.
 RUN apt-get update && \
@@ -73,6 +74,7 @@ RUN apt-get update && \
         libuuid1 \
         libjemalloc2 \
         libxmlsec1-openssl \
+        subversion \
         && \
     rm -rf /var/lib/apt/lists/* && \
     apt-get clean

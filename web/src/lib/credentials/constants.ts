@@ -202,6 +202,13 @@ export const CREDENTIAL_SPECS = {
       redmine_api_key: secret("apiToken"),
     },
   }),
+  svn: defineCredentialSpec({
+    brandName: "Subversion",
+    fields: {
+      svn_username: text("username", { optional: true }),
+      svn_password: secret("password", { optional: true }),
+    },
+  }),
   gogs: defineCredentialSpec({
     brandName: "Gogs",
     fields: {

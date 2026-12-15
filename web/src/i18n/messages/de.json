@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "Tickets & Wiki"
+        },
+        "svn": {
+          "description": "Dateien & Revisionsverlauf"
         }
       }
     },

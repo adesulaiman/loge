@@ -1043,6 +1043,9 @@
         },
         "redmine": {
           "description": "问题与 Wiki"
+        },
+        "svn": {
+          "description": "文件和修订历史"
         }
       }
     },

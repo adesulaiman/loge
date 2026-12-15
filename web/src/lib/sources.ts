@@ -33,6 +33,7 @@ import {
   SvgGitLab,
   SvgGogs,
   SvgRedmine,
+  SvgSvn,
   SvgGmail,
   SvgGong,
   SvgGoogleDrive,
@@ -432,6 +433,12 @@ export const SOURCE_METADATA_MAP: SourceMap = {
     displayName: "Gogs",
     category: SourceCategory.CodeRepository,
     docs: `${DOCS_ADMINS_PATH}/connectors/official/gogs`,
+  },
+  svn: {
+    icon: SvgSvn,
+    displayName: "Subversion (SVN)",
+    category: SourceCategory.CodeRepository,
+    docs: `${DOCS_ADMINS_PATH}/connectors/official/svn`,
   },
   redmine: {
     icon: SvgRedmine,

@@ -688,6 +688,21 @@ lack of a key, ask instead. The shared helper
   `include_comments` turns them off. Wiki pages are listed per project with
   the wiki index endpoint. A blank `project` means every visible project. Credentials
   are `redmine_url` and `redmine_api_key`. Document ids are issue and wiki URLs.
+- **The Subversion connector (`connectors/svn/`) indexes the files at HEAD of one
+  repository folder, and optionally the revision history.** `repo_url` is the
+  folder URL, so a branch is just another URL. `include_history` adds one
+  document per revision (author, date, message, changed paths) and
+  `history_max_revisions` keeps the newest N (0 means all). File contents of
+  older revisions are not indexed. `include_paths` and `exclude_paths` filter
+  files and the paths shown in revisions, and a revision with no allowed path
+  is skipped. `client.py` has two clients. `WebDavSvnClient` speaks mod_dav_svn
+  over HTTP(S) in pure Python (HEAD from `SVN-Youngest-Rev`, listings with
+  PROPFIND on `!svn/rvr/<rev>`, history with the `log-report`).
+  `SvnCliClient` runs the `svn` command, for `svn://` and `svn+ssh://`. `auto`
+  picks WebDAV for http(s) and falls back to the command when the server is not
+  mod_dav_svn. Polling reads the log for the time window and re-reads only the
+  files those revisions changed. Credentials are `svn_username` and
+  `svn_password`, both optional.
 - **The Gogs connector (`connectors/gogs/`) indexes repository files and issues
   only.** Gogs has no pull request API, so there is no PR option. It calls the
   REST API v1 with `Authorization: token <gogs_access_token>` and lists files
