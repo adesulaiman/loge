@@ -207,3 +207,28 @@ def revoke_pat(
     pat.is_revoked = True
     db_session.flush()
     return True
+
+
+def revoke_all_user_pats(
+    db_session: Session,
+    user_id: UUID,
+    pat_type: PatType | None = None,
+) -> int:
+    """Revoke every active PAT of a user. Returns the number revoked."""
+    now = datetime.now(timezone.utc)
+    stmt = (
+        select(PersonalAccessToken)
+        .where(PersonalAccessToken.user_id == user_id)
+        .where(
+            (PersonalAccessToken.expires_at.is_(None))
+            | (PersonalAccessToken.expires_at > now)
+        )
+    )
+    if pat_type is not None:
+        stmt = stmt.where(PersonalAccessToken.pat_type == pat_type)
+    pats = list(db_session.scalars(stmt).all())
+    for pat in pats:
+        pat.expires_at = now
+        pat.is_revoked = True
+    db_session.flush()
+    return len(pats)

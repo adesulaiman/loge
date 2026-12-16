@@ -21,6 +21,7 @@ import {
   cancelInvite,
   resetPassword,
   unlockUser,
+  revokeUserTokens,
 } from "./svc";
 
 // ---------------------------------------------------------------------------
@@ -329,6 +330,54 @@ export function UnlockUserModal({
     >
       <Text as="p" text03>
         {t.rich("unlockModal.description", {
+          email,
+          strong: emailTag,
+        })}
+      </Text>
+    </ConfirmationModalLayout>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Revoke Tokens Modal
+// ---------------------------------------------------------------------------
+
+interface RevokeTokensModalProps {
+  email: string;
+  onClose: () => void;
+}
+
+export function RevokeTokensModal({ email, onClose }: RevokeTokensModalProps) {
+  const t = useTranslations("admin.users");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  return (
+    <ConfirmationModalLayout
+      icon={SvgKey}
+      title={t("revokeTokensModal.title")}
+      onClose={isSubmitting ? undefined : onClose}
+      submit={
+        <Button
+          variant="danger"
+          disabled={isSubmitting}
+          onClick={() =>
+            runAction(
+              async () => {
+                await revokeUserTokens(email);
+              },
+              t("revokeTokensModal.toasts.success"),
+              t("modals.toasts.error"),
+              onClose,
+              setIsSubmitting
+            )
+          }
+        >
+          {t("revokeTokensModal.submit.label")}
+        </Button>
+      }
+    >
+      <Text as="p" text03>
+        {t.rich("revokeTokensModal.description", {
           email,
           strong: emailTag,
         })}

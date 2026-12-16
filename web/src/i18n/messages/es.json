@@ -8644,6 +8644,9 @@
         },
         "unlock": {
           "label": "Desbloquear usuario"
+        },
+        "revokeTokens": {
+          "label": "Revocar tokens de acceso"
         }
       },
       "status": {
@@ -8736,6 +8739,16 @@
         "title": "Desbloquear usuario",
         "toasts": {
           "success": "Usuario desbloqueado"
+        }
+      },
+      "revokeTokensModal": {
+        "description": "<strong>{email}</strong> perderá todos sus tokens de acceso, incluidos los tokens MCP. Las apps que los usan dejan de funcionar al instante. El usuario puede crear tokens nuevos.",
+        "submit": {
+          "label": "Revocar"
+        },
+        "title": "Revocar tokens de acceso",
+        "toasts": {
+          "success": "Tokens de acceso revocados"
         }
       }
     },

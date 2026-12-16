@@ -70,6 +70,7 @@ class AuditAction(str, Enum):
     USER_DEACTIVATE = "user.deactivate"
     USER_REACTIVATE = "user.reactivate"
     USER_UNLOCK = "user.unlock"
+    USER_TOKENS_REVOKE = "user.tokens_revoke"
 
     # User access management
     USER_ROLE_CHANGE = "user.role_change"
@@ -124,6 +125,7 @@ _OCSF_CLASS_BY_ACTION: dict[AuditAction, OCSFEventClass] = {
     AuditAction.USER_DEACTIVATE: OCSFEventClass.ACCOUNT_CHANGE,
     AuditAction.USER_REACTIVATE: OCSFEventClass.ACCOUNT_CHANGE,
     AuditAction.USER_UNLOCK: OCSFEventClass.ACCOUNT_CHANGE,
+    AuditAction.USER_TOKENS_REVOKE: OCSFEventClass.ACCOUNT_CHANGE,
     AuditAction.USER_ROLE_CHANGE: OCSFEventClass.USER_ACCESS_MANAGEMENT,
     AuditAction.USER_CRAFT_ACCESS_CHANGE: OCSFEventClass.USER_ACCESS_MANAGEMENT,
     AuditAction.USER_GROUP_CHANGE: OCSFEventClass.GROUP_MANAGEMENT,

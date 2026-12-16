@@ -33,6 +33,19 @@ export async function unlockUser(email: string): Promise<void> {
   }
 }
 
+export async function revokeUserTokens(email: string): Promise<number> {
+  const res = await fetch("/api/manage/admin/revoke-user-tokens", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_email: email }),
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorDetail(res, "Failed to revoke tokens"));
+  }
+  const data: { revoked: number } = await res.json();
+  return data.revoked;
+}
+
 export async function deleteUser(email: string): Promise<void> {
   const res = await fetch("/api/manage/admin/delete-user", {
     method: "DELETE",

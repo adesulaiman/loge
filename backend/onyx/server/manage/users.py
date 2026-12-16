@@ -61,8 +61,9 @@ from onyx.configs.constants import (
 from onyx.db.api_key import is_api_key_email_address
 from onyx.db.auth import get_live_users_count
 from onyx.db.engine.sql_engine import get_session, get_session_with_shared_schema
-from onyx.db.enums import AccountType, Permission, UserFileStatus
+from onyx.db.enums import AccountType, PatType, Permission, UserFileStatus
 from onyx.db.models import User, UserFile
+from onyx.db.pat import revoke_all_user_pats
 from onyx.db.pinned_personas import set_pinned_personas
 from onyx.db.tenant_invite_counter import release_trial_invites, reserve_trial_invites
 from onyx.db.user_preferences import (
@@ -1070,6 +1071,33 @@ def unlock_user_api(
         resource_id=str(user_to_unlock.id),
         extra={"target_email": user_to_unlock.email},
     )
+
+
+@router.post("/manage/admin/revoke-user-tokens", tags=PUBLIC_API_TAGS)
+def revoke_user_tokens_api(
+    user_email: UserByEmail,
+    current_user: User = Depends(
+        require_permission(Permission.FULL_ADMIN_PANEL_ACCESS)
+    ),
+    db_session: Session = Depends(get_session),
+) -> dict[str, int]:
+    """Revoke all active access tokens (including MCP tokens) of a user."""
+    target = get_user_by_email(email=user_email.user_email, db_session=db_session)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    revoked = revoke_all_user_pats(db_session, target.id, pat_type=PatType.USER)
+    db_session.commit()
+
+    emit_audit_event(
+        AuditAction.USER_TOKENS_REVOKE,
+        AuditOutcome.SUCCESS,
+        actor=actor_from_user(current_user),
+        resource_type="user",
+        resource_id=str(target.id),
+        extra={"target_email": target.email, "revoked_count": revoked},
+    )
+    return {"revoked": revoked}
 
 
 @router.get("/manage/admin/valid-domains")

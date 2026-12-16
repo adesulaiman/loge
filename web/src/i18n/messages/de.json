@@ -8644,6 +8644,9 @@
         },
         "unlock": {
           "label": "Benutzer entsperren"
+        },
+        "revokeTokens": {
+          "label": "Zugriffstoken widerrufen"
         }
       },
       "status": {
@@ -8736,6 +8739,16 @@
         "title": "Benutzer entsperren",
         "toasts": {
           "success": "Benutzer entsperrt"
+        }
+      },
+      "revokeTokensModal": {
+        "description": "<strong>{email}</strong> verliert alle Zugriffstoken, auch MCP-Token. Apps, die sie nutzen, funktionieren sofort nicht mehr. Der Benutzer kann neue Token erstellen.",
+        "submit": {
+          "label": "Widerrufen"
+        },
+        "title": "Zugriffstoken widerrufen",
+        "toasts": {
+          "success": "Zugriffstoken widerrufen"
         }
       }
     },

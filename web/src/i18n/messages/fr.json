@@ -8644,6 +8644,9 @@
         },
         "unlock": {
           "label": "Déverrouiller l'utilisateur"
+        },
+        "revokeTokens": {
+          "label": "Révoquer les jetons d'accès"
         }
       },
       "status": {
@@ -8736,6 +8739,16 @@
         "title": "Déverrouiller l'utilisateur",
         "toasts": {
           "success": "Utilisateur déverrouillé"
+        }
+      },
+      "revokeTokensModal": {
+        "description": "<strong>{email}</strong> perdra tous ses jetons d'accès, y compris les jetons MCP. Les applications qui les utilisent cessent de fonctionner immédiatement. L'utilisateur peut créer de nouveaux jetons.",
+        "submit": {
+          "label": "Révoquer"
+        },
+        "title": "Révoquer les jetons d'accès",
+        "toasts": {
+          "success": "Jetons d'accès révoqués"
         }
       }
     },

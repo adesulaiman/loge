@@ -8644,6 +8644,9 @@
         },
         "unlock": {
           "label": "Unlock User"
+        },
+        "revokeTokens": {
+          "label": "Revoke Access Tokens"
         }
       },
       "status": {
@@ -8736,6 +8739,16 @@
         "title": "Unlock User",
         "toasts": {
           "success": "User unlocked"
+        }
+      },
+      "revokeTokensModal": {
+        "description": "<strong>{email}</strong> will lose all access tokens, including MCP tokens. Apps that use them stop working at once. The user can create new tokens.",
+        "submit": {
+          "label": "Revoke"
+        },
+        "title": "Revoke Access Tokens",
+        "toasts": {
+          "success": "Access tokens revoked"
         }
       }
     },

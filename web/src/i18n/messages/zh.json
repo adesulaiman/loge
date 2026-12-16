@@ -8644,6 +8644,9 @@
         },
         "unlock": {
           "label": "解锁用户"
+        },
+        "revokeTokens": {
+          "label": "撤销访问令牌"
         }
       },
       "status": {
@@ -8736,6 +8739,16 @@
         "title": "解锁用户",
         "toasts": {
           "success": "用户已解锁"
+        }
+      },
+      "revokeTokensModal": {
+        "description": "<strong>{email}</strong> 的所有访问令牌（包括 MCP 令牌）将被撤销。使用这些令牌的应用会立即停止工作。用户可以创建新令牌。",
+        "submit": {
+          "label": "撤销"
+        },
+        "title": "撤销访问令牌",
+        "toasts": {
+          "success": "访问令牌已撤销"
         }
       }
     },

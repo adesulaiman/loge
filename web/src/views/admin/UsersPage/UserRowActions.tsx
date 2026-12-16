@@ -32,6 +32,7 @@ import {
   DeleteUserModal,
   ResetPasswordModal,
   UnlockUserModal,
+  RevokeTokensModal,
 } from "./UserActionModals";
 import type { UserRow } from "./types";
 
@@ -47,6 +48,7 @@ enum Modal {
   EDIT_GROUPS = "editGroups",
   RESET_PASSWORD = "resetPassword",
   UNLOCK = "unlock",
+  REVOKE_TOKENS = "revokeTokens",
 }
 
 interface UserRowActionsProps {
@@ -129,6 +131,17 @@ export default function UserRowActions({
     title: t("rowActions.resetPassword.label"),
     onSelect: () => openModal(Modal.RESET_PASSWORD),
   };
+  const revokeTokensItem: DropdownMenuRow[] = user.id
+    ? [
+        {
+          kind: "action",
+          id: "revoke-tokens",
+          icon: SvgKey,
+          title: t("rowActions.revokeTokens.label"),
+          onSelect: () => openModal(Modal.REVOKE_TOKENS),
+        },
+      ]
+    : [];
   const unlockItem: DropdownMenuRow[] = user.login_locked
     ? [
         {
@@ -229,6 +242,7 @@ export default function UserRowActions({
               ...editGroupsItem,
               ...adminAccessItem,
               resetPasswordItem,
+              ...revokeTokensItem,
               ...unlockItem,
             ],
           },
@@ -255,6 +269,7 @@ export default function UserRowActions({
               ...editGroupsItem,
               ...adminAccessItem,
               resetPasswordItem,
+              ...revokeTokensItem,
               ...unlockItem,
             ],
           },
@@ -350,6 +365,10 @@ export default function UserRowActions({
 
       {modal === Modal.RESET_PASSWORD && (
         <ResetPasswordModal email={user.email} onClose={closeModal} />
+      )}
+
+      {modal === Modal.REVOKE_TOKENS && (
+        <RevokeTokensModal email={user.email} onClose={closeModal} />
       )}
 
       {modal === Modal.UNLOCK && (
